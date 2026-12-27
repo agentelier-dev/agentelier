@@ -20,7 +20,7 @@ Give a developer a concrete way to have agents discuss a decision, delegate work
 
 ## Positioning
 
-Run from the coding app the developer already uses. Agentelier brings a shared relay skill to Codex, Claude Code and Antigravity. Each provider uses its own account and permissions. There is no separate orchestration app. The developer chooses when to hand over.
+Run from the coding app the developer already uses. Agentelier brings a shared relay skill to Codex, Claude Code, Antigravity and Grok Build. Each provider uses its own account and permissions. There is no separate orchestration app. The developer chooses when to hand over.
 
 ## Evidence
 

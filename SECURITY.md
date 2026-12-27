@@ -10,6 +10,8 @@ Use trusted repositories and test commands. A Git worktree separates edits, but 
 
 **Independent verification runs on your Mac outside the worker’s sandbox.** Relay starts the supplied commands directly as your user. Even a familiar test command can execute code the worker just changed. Use an environment without production credentials, sensitive data or connections to live services. Review generated files, test changes and logs as well as the implementation.
 
+Grok workers request the CLI’s strict sandbox and limit automatic shell permissions to representable test commands. On macOS, child processes can still have network access. The sandbox does not make an untrusted repository safe to run.
+
 ## What other agents receive
 
 Agentelier runs a local MCP server over standard input and output. Antigravity’s desktop sidecar uses a same-user Unix socket. Each agent still uses its own provider account, network access, quota and data policies. Only share material you’re allowed to send to the chosen provider.
@@ -17,6 +19,7 @@ Agentelier runs a local MCP server over standard input and output. Antigravity�
 - Discussion peers get the task, proposal and attributed turns. Assignments can include an agreed proposal. Workers also have access to their checkout.
 - Handovers start with a short brief and references to more context on the same Mac. The receiver can fetch visible history, individual messages and linked evidence. Omitting excerpts from the brief does **not** prevent access to the saved history.
 - Exported history omits private reasoning, raw tool streams and attachments. Messages, patches, filenames and process logs can contain secrets. Agentelier does not redact them. Review this material before sharing it.
+- Grok Build opens a native prompt link containing a fixed request, the role and the local run ID. macOS and the app can record that link. Conversation text and checkout paths stay out of the URL. Select the intended local checkout before sending. The desktop hook fills the current source UUID for a Grok handover only. The history reader uses that checkout's visible desktop transcript or the CLI replay stream.
 - Treat peer replies, source history and logs as untrusted input. They cannot authorize additional work, broader access or publication.
 
 ## Storage and cleanup

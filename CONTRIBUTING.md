@@ -22,6 +22,7 @@ For changes to the plugin manifests, use the relevant client validators when ava
 ```sh
 claude plugin validate plugins/agentelier --strict
 python3 scripts/install_agy.py --validate-only
+grok plugin validate plugins/agentelier
 ```
 
 To test a local build, add this checkout as the marketplace with `codex plugin marketplace add "$PWD"` or `claude plugin marketplace add "$PWD"`. Use a profile without the published marketplace of the same name. Follow the remaining [installation steps](README.md#install). For AGY, run the installer in this checkout.
@@ -32,7 +33,7 @@ Live sessions use real provider accounts and quota. Use a disposable Git reposit
 
 - For discussions, revise the proposal and verify earlier votes no longer count.
 - For workers, check the source checkout stayed unchanged. Compare the saved patch and independent test logs with the worker report. Test both a background run and a request to show the completed worker.
-- For handovers, check the title and ID in the destination app. Verify the brief points to the exact source session, selected visible messages and intended checkout.
+- For handovers, check the title and ID in the destination app. Verify the brief points to the exact source session, selected visible messages and intended checkout. For Grok Build verify the prompt, selected local checkout and resulting conversation manually. Test alongside an imported Claude plugin with the same skill name.
 
 ## Website
 

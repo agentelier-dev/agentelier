@@ -61,8 +61,15 @@ const platforms = {
     commands:
       "git clone https://github.com/agentelier-dev/agentelier.git\ncd agentelier\npython3 scripts/install_agy.py",
   },
+  grok: {
+    name: "Grok Build",
+    prefix: "Use the relay skill.",
+    commands:
+      "git clone https://github.com/agentelier-dev/agentelier.git\ncd agentelier\npython3 scripts/install_grok.py\ngrok plugin install 'agentelier-dev/agentelier#plugins/agentelier' --trust",
+  },
 };
 const appButtons = all(".platform button");
+const peerNames = new Intl.ListFormat("en-GB");
 const status = select("#status");
 function chooseApp(id) {
   const { name, prefix, commands } = platforms[id];
@@ -73,9 +80,12 @@ function chooseApp(id) {
     button.setAttribute("aria-pressed", button.dataset.app === id);
   select("#host").textContent = name;
   select("#commands").textContent = commands;
-  select(".hint").hidden = id !== "antigravity";
+  for (const hint of all(".hint")) hint.hidden = hint.dataset.for !== id;
+  const copy = select('[data-copy="commands"]');
+  if (id === "grok") copy.setAttribute("aria-describedby", "grok-trust");
+  else copy.removeAttribute("aria-describedby");
   select("#prompt").textContent =
-    `${prefix} Ask ${peers.join(" and ")} to review a boarding rule. We have ten seats and groups of six, five and five in line. Keep each group together. Who should board and why?`;
+    `${prefix} Ask ${peerNames.format(peers)} to review a boarding rule. We have ten seats and groups of six, five and five in line. Keep each group together. Who should board and why?`;
   status.textContent = `Showing instructions for ${name}.`;
   enter("#commands");
   enter("#prompt");

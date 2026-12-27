@@ -246,11 +246,12 @@ details p {
 }
 .providers {
   justify-content: center;
-  gap: clamp(18px, 4.6vw, 76px);
+  gap: clamp(8px, 4vw - 24px, 48px);
   border-top: 1px solid var(--rule);
   padding: clamp(32px, 3.25vw, 56px) 0;
 }
 .providers a {
+  min-width: 44px;
   font-size: clamp(22px, 2.02vw, 34px);
   font-weight: 670;
   letter-spacing: -0.028em;
@@ -268,7 +269,8 @@ details p {
   font-weight: 580;
 }
 .exchange {
-  width: min(7vw, 114px);
+  width: min(5vw, 84px);
+  stroke-width: 2.2;
   color: var(--rust);
 }
 #films,
@@ -357,6 +359,7 @@ figcaption {
   margin-bottom: 0.55em;
 }
 .instructions p a,
+.hint a,
 details p a,
 .more {
   text-decoration: underline;
@@ -371,6 +374,7 @@ details p a,
   margin-bottom: 20px;
 }
 .platform button {
+  min-width: 44px;
   gap: 0.45em;
   font-size: clamp(16px, 1.28vw, 21px);
   font-weight: 625;
@@ -394,6 +398,7 @@ h3 {
   font-size: 1.05em;
   font-weight: 625;
   letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 .snippet-head {
   gap: 14px;
@@ -427,6 +432,10 @@ pre {
 }
 .hint {
   margin: 14px 0;
+  max-width: 68ch;
+}
+.hint code {
+  font-size: 0.95em;
 }
 .details {
   padding-block: clamp(64px, 6.5vw, 110px);
@@ -517,7 +526,8 @@ details p {
     gap: 4%;
   }
   .platform {
-    gap: 16px;
+    justify-content: space-between;
+    gap: 8px;
   }
 }
 @media (max-width: 800px) {
@@ -563,14 +573,22 @@ details p {
   }
   .providers {
     justify-content: space-between;
-    gap: 10px;
+    gap: 5px;
   }
   .providers a,
   .providers a:nth-of-type(2) {
-    font-size: clamp(15px, 3.3vw, 23px);
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1.25;
+    font-size: clamp(14px, 3.7vw, 18px);
+  }
+  .providers img {
+    width: 30px;
   }
   .exchange {
     width: 6vw;
+    stroke-width: 3;
   }
   .theatre,
   .install {
@@ -593,7 +611,7 @@ details p {
     padding-block: 16px;
   }
   .platform {
-    gap: 24px;
+    gap: clamp(12px, 3vw, 24px);
   }
   .foot nav {
     gap: 18px;
@@ -641,22 +659,9 @@ details p {
   }
   .providers {
     padding: 24px 0;
-    gap: 5px;
-  }
-  .providers a,
-  .providers a:nth-of-type(2) {
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-    line-height: 1.25;
-    font-size: clamp(14px, 3.7vw, 18px);
-  }
-  .providers img {
-    width: 30px;
   }
   .exchange {
-    width: 9vw;
-    stroke-width: 3;
+    display: none;
   }
   .theatre,
   .install,
@@ -674,7 +679,14 @@ details p {
     gap: 6px;
   }
   .platform button {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 64px;
+    line-height: 1.25;
     font-size: clamp(14px, 3.7vw, 17px);
+  }
+  .platform img {
+    width: 24px;
   }
   h3 {
     font-size: 16px;
@@ -685,8 +697,7 @@ details p {
   }
 }
 @media (max-width: 380px) {
-  header nav,
-  .platform img {
+  header nav {
     display: none;
   }
   .actions {

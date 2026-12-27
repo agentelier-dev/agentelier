@@ -5,10 +5,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Agentelier — Codex, Claude Code and Antigravity in concert</title>
+    <title>Agentelier — Codex, Claude Code, Antigravity and Grok Build</title>
     <meta
       name="description"
-      content="Delegate coding tasks in separate Git worktrees, compare tested patches, and hand over a session directly between Codex, Claude Code and Antigravity. Open source for macOS."
+      content="Delegate work, compare tested patches and hand off sessions between Codex, Claude Code, Antigravity and Grok Build (formerly Cursor). Open source for macOS."
     />
     <meta name="theme-color" content="#fbfaf5" />
     <link rel="canonical" href="https://agentelier.dev/" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Agentelier — Your agents, in concert." />
     <meta
       property="og:description"
-      content="Get Codex, Claude Code and Antigravity working together, right inside the coding app you already use."
+      content="Get Codex, Claude Code, Antigravity and Grok Build working together inside the coding app you already use."
     />
     <meta property="og:url" content="https://agentelier.dev/" />
     <meta
@@ -83,9 +83,9 @@
         <div class="intro">
           <h1 id="headline">Your agents,<br /><span>in concert.</span></h1>
           <p>
-            Agentelier connects Codex, Claude Code and Antigravity. Delegate
-            tasks, review tested patches and hand off sessions right inside your
-            coding app.
+            Agentelier connects Codex, Claude Code, Antigravity and Grok Build.
+            Delegate work, review tested patches and hand off sessions right
+            inside your coding app.
           </p>
           <div class="actions">
             <a href="#install" class="primary"
@@ -165,6 +165,23 @@
             height="24"
           />
           Antigravity</a
+        ><svg
+          aria-hidden="true"
+          class="exchange"
+          viewBox="0 0 108 24"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.7"
+        >
+          <path d="m8 6-6 6 6 6m92 0 6-6-6-6M3 12h102" /></svg
+        ><a href="#install" data-app="grok"
+          ><img
+            src="./node_modules/@lobehub/icons-static-svg/icons/grok.svg"
+            alt=""
+            width="24"
+            height="24"
+          />
+          Grok Build</a
         >
       </nav>
       <section id="films" aria-labelledby="demo-heading">
@@ -172,8 +189,8 @@
           <div class="episodes">
             <h2 id="demo-heading">How it <span>works.</span></h2>
             <p>
-              Start in any of the three apps. One skill, <strong>relay</strong>,
-              brings the others into the job.
+              Start in any of the four apps. Use the <strong>relay</strong>
+              skill to bring in the others.
             </p>
             <div
               class="playlist"
@@ -302,9 +319,26 @@
                 width="24"
                 height="24"
               />
-              Antigravity
+              Antigravity</button
+            ><button data-app="grok" aria-pressed="false">
+              <img
+                src="./node_modules/@lobehub/icons-static-svg/icons/grok.svg"
+                alt=""
+                width="24"
+                height="24"
+              />
+              Grok Build
             </button>
           </div>
+          <p class="hint" data-for="grok" id="grok-trust" hidden>
+            <a
+              href="https://github.com/agentelier-dev/agentelier/tree/main/plugins/agentelier"
+              >Review the plugin</a
+            >
+            before installing. The Python script sets up Grok Build (formerly
+            Cursor). The last command uses <code>--trust</code> to approve
+            Agentelier for the Grok CLI. Your usual tool approvals still apply.
+          </p>
           <div class="snippet">
             <div class="snippet-head">
               <h3>Run in Terminal</h3>
@@ -330,10 +364,15 @@
             <pre><code id="commands">codex plugin marketplace add agentelier-dev/agentelier
 codex plugin add agentelier@agentelier</code></pre>
           </div>
-          <p class="hint" hidden>
+          <p class="hint" data-for="antigravity" hidden>
             In Antigravity Desktop, open Plugins → Installed → Agentelier. If it
             shows Disabled, choose Enable and review the single relay_context
             permission.
+          </p>
+          <p class="hint" data-for="grok" hidden>
+            Reload Grok Build and look for Agentelier Grok in Customize. Sign in
+            with <code>grok login</code> for background Grok jobs. After Create
+            Chat, check the project and select This Mac before sending.
           </p>
           <div class="snippet example">
             <div class="snippet-head">
@@ -354,9 +393,10 @@ codex plugin add agentelier@agentelier</code></pre>
               </button>
             </div>
             <p id="prompt">
-              $agentelier:relay Ask Claude Code and Antigravity to review a
-              boarding rule. We have ten seats and groups of six, five and five
-              in line. Keep each group together. Who should board and why?
+              $agentelier:relay Ask Claude Code, Antigravity and Grok Build to
+              review a boarding rule. We have ten seats and groups of six, five
+              and five in line. Keep each group together. Who should board and
+              why?
             </p>
           </div>
           <p class="sr" role="status" id="status"></p>
@@ -387,8 +427,13 @@ codex plugin add agentelier@agentelier</code></pre>
           <p>
             Workers stay in the background unless you ask to see them. They may
             still appear in CLI history. A handover always requests a new
-            conversation in the destination desktop app. Look for a title
-            starting with “Relay”. Install and sign in to that app first.
+            conversation in the destination desktop app. Install and sign in to
+            that app first. Look for a title starting with “Relay”.
+          </p>
+          <p>
+            In Grok Build, Relay opens a new local chat for a handover or worker
+            review. Check the folder, review the prompt and send it yourself.
+            You can name the chat using the suggested Relay title.
           </p>
         </details>
         <details>
