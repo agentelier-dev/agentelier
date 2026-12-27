@@ -1,0 +1,17 @@
+{
+  "agentelier": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_agentelier_relay_handover",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./agy_handover.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

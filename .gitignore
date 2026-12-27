@@ -1,0 +1,12 @@
+.local/
+.DS_Store
+__pycache__/
+.ruff_cache/
+.venv/
+
+.taste-skill/
+.impeccable/
+node_modules/
+website/dist/
+website/.wrangler/
+website/.cloudflare/

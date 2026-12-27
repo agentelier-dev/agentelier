@@ -1,0 +1,12 @@
+{
+  "name": "agentelier",
+  "interface": {"displayName": "Agentelier"},
+  "plugins": [
+    {
+      "name": "agentelier",
+      "source": {"source": "local", "path": "./plugins/agentelier"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

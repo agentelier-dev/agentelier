@@ -1,0 +1,10 @@
+{
+  "display_name": "Agentelier",
+  "description": "Open requested handovers in Antigravity on this Mac.",
+  "command": "python3",
+  "args": ["listen.py"],
+  "agent_permissions": {
+    "access_grants": ["mcp(agentelier_relay/relay_context)"]
+  },
+  "restart_policy": "on-failure"
+}

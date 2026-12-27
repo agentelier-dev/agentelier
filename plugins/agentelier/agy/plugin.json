@@ -1,0 +1,7 @@
+{
+  "name": "agentelier",
+  "displayName": "Agentelier",
+  "version": "0.5.0",
+  "logo": "assets/mark.svg",
+  "description": "Coordinate worktrees and transfer work between Antigravity, Codex and Claude Code."
+}

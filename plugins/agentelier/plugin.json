@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentelier",
+  "version": "0.5.0",
+  "author": {"name": "Agentelier"},
+  "homepage": "https://agentelier.dev",
+  "repository": "https://github.com/agentelier-dev/agentelier",
+  "license": "MIT",
+  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code and Antigravity.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Agentelier",
+        "composerIcon": "./assets/mark.png",
+        "logo": "./assets/mark.png",
+        "websiteURL": "https://agentelier.dev",
+        "shortDescription": "Delegate edits and tests or hand work to another desktop agent.",
+        "defaultPrompt": [
+          "Use Relay to discuss this design with Claude.",
+          "Use Relay to have Antigravity write and run tests in a separate worktree.",
+          "Use Relay to hand this work over to Claude Code."
+        ]
+      }
+    }
+  }
+}

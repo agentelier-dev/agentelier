@@ -1,0 +1,6 @@
+{
+  "name": "agentelier",
+  "owner": {"name": "Agentelier"},
+  "metadata": {"description": "Local tools for collaboration between Codex, Claude Code and AGY."},
+  "plugins": [{"name": "agentelier", "source": "./plugins/agentelier"}]
+}
