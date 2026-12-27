@@ -38,6 +38,12 @@ CLAUDE = {
     "session_id": SESSION,
 }
 AGY = {"conversation_id": SESSION, "status": "SUCCESS", "response": REPLY}
+GROK = {
+    "sessionId": SESSION,
+    "stopReason": "end_turn",
+    "text": REPLY,
+    "thought": "private",
+}
 SPAWN = asyncio.create_subprocess_exec
 
 
@@ -52,9 +58,14 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
             ("codex", CODEX),
             ("claude", [{"type": "system"}, CLAUDE]),
             ("agy", [{"event": "init"}, {"event": "result", "result": AGY}]),
+            ("grok", [GROK]),
         ]
         for agent, records in cases:
-            output = "\n".join(map(json.dumps, records))
+            output = (
+                json.dumps(records[0], indent=2)
+                if agent == "grok"
+                else "\n".join(map(json.dumps, records))
+            )
             logs = self.logs / agent
 
             async def substitute(name, *args, **kwargs):
@@ -88,7 +99,7 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(stat.S_IMODE(log.stat().st_mode), 0o600)
 
     def test_worker_and_handover_permissions_differ(self):
-        for agent in ("codex", "claude", "agy"):
+        for agent in ("codex", "claude", "agy", "grok"):
             work, _ = worker._launch(agent, PROMPT, self.tests, False, 1200)
             seed, _ = worker._launch(agent, PROMPT, self.tests, True, 150)
             for args in (work, seed):
@@ -114,6 +125,33 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(seed[seed.index("--tools") + 1], "")
                 self.assertNotIn("--allowedTools", seed)
+            elif agent == "grok":
+                for args in (work, seed):
+                    self.assertEqual(args[-1], "-p")
+                    self.assertEqual(args[args.index("--sandbox") + 1], "strict")
+                    self.assertEqual(
+                        args[args.index("--permission-mode") + 1], "default"
+                    )
+                    self.assertTrue(
+                        {
+                            "--no-memory",
+                            "--disable-web-search",
+                            "--no-subagents",
+                        }.issubset(args)
+                    )
+                    self.assertNotIn("--always-approve", args)
+                self.assertEqual(seed[seed.index("--deny") + 1], "*")
+                self.assertNotIn("--allow", seed)
+                self.assertEqual(work[work.index("--deny") + 1], "MCPTool")
+                allowed = [
+                    work[i + 1] for i, arg in enumerate(work) if arg == "--allow"
+                ]
+                self.assertEqual(allowed, ["Edit(./**)", "Bash([p]ython3 -m unittest)"])
+                self.assertIn("run_terminal_cmd", work[work.index("--tools") + 1])
+                no_tests, _ = worker._launch(agent, PROMPT, [], False, 1200)
+                self.assertNotIn(
+                    "run_terminal_cmd", no_tests[no_tests.index("--tools") + 1]
+                )
             else:
                 self.assertIn("--sandbox", work)
                 allowed = json.loads(work[work.index("--settings") + 1])["permissions"][
@@ -137,6 +175,9 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
             ("codex", CODEX[:2] + CODEX[-1:]),
             ("claude", [{**CLAUDE, "is_error": True}]),
             ("claude", [{**CLAUDE, "session_id": "invalid"}]),
+            ("grok", [{**GROK, "stopReason": "cancelled"}]),
+            ("grok", [{**GROK, "text": ""}]),
+            ("grok", [{**GROK, "sessionId": "invalid"}]),
             (
                 "agy",
                 [{"event": "result", "result": {**AGY, "finished_reason": "timeout"}}],

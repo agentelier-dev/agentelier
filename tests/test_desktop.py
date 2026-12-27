@@ -31,6 +31,12 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
             patch("desktop.set_title", return_value={"status": "named"})
         )
         self.agy = self.enterContext(patch("desktop.open_agy"))
+        self.grok = self.enterContext(
+            patch("desktop.open_grok", return_value={"status": "confirmation_required"})
+        )
+        self.is_desktop = self.enterContext(
+            patch("desktop.grok_is_desktop", return_value=False)
+        )
 
     async def transfer(self, source, target, session, show=True, highlights=None):
         self.folder = desktop.state_root() / uuid4().hex
@@ -53,7 +59,7 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
             highlights,
         )
 
-    async def test_all_six_routes_open_the_right_checkout_and_keep_the_chain(self):
+    async def test_codex_claude_agy_routes_keep_the_chain_and_checkout(self):
         session = str(uuid4())
         previous = None
         # The next source is the prior recipient, spanning all ordered pairs.
@@ -112,6 +118,56 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(brief["highlights"][0]["text"], "Personal note")
                 self.assertNotIn("related", brief)
                 previous, session = self.folder.name, dest
+
+    async def test_each_source_can_request_a_grok_chat_without_seeding_the_cli(self):
+        for source in ("claude", "codex", "agy"):
+            with self.subTest(source=source):
+                session = str(uuid4())
+                status = await self.transfer(source, "grok", session)
+                self.assertEqual(status, "confirmation_required")
+                self.assertNotIn("session_id", self.report)
+                self.assertIn("→ Grok Build · Handover", self.report["title"])
+                self.grok.assert_awaited_once_with(
+                    self.folder.name, title=self.report["title"]
+                )
+                brief = json.loads(self.pages("brief"))
+                self.assertEqual(brief["source_session"], session)
+                self.assertEqual(brief["workspace"], str(self.repo))
+                self.assertEqual(brief["highlights"][0]["text"], "Personal note")
+                self.grok.reset_mock()
+        status = await self.transfer("codex", "grok", str(uuid4()), show=False)
+        self.assertEqual(status, "prepared")
+        for call in (self.grok, self.agy, self.seed, self.open, self.name):
+            call.assert_not_awaited()
+
+    async def test_grok_tui_sources_link_the_original_checkout_for_each_recipient(self):
+        for target in ("codex", "claude", "agy"):
+            with self.subTest(target=target):
+                source, dest = str(uuid4()), str(uuid4())
+                self.seed.return_value = (dest, "Ready")
+                self.open.return_value = {
+                    "status": "open_requested",
+                    "session_id": dest,
+                }
+                self.agy.return_value = {"status": "spawned", "session_id": dest}
+                await self.transfer("grok", target, source)
+                self.history.assert_awaited_with("grok", source, self.home)
+                self.assertEqual(self.report["session_id"], dest)
+                self.assertEqual(
+                    json.loads(self.pages("brief"))["original"],
+                    {"resume": f"grok --resume {source}", "cwd": str(self.home)},
+                )
+                self.grok.assert_not_awaited()
+
+    async def test_grok_desktop_source_never_advertises_tui_resume(self):
+        session = str(uuid4())
+        self.is_desktop.return_value = True
+        await self.transfer("grok", "codex", session, show=False)
+        self.is_desktop.assert_called_once_with(session, self.home)
+        self.assertEqual(
+            json.loads(self.pages("brief"))["original"],
+            {"desktop_conversation": session, "cwd": str(self.home)},
+        )
 
     async def test_only_a_draft_can_skip_the_desktop(self):
         args = dict(
@@ -312,6 +368,35 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
         )
         self.history.assert_awaited_once()
         self.seed.assert_not_awaited()
+
+    async def test_grok_review_links_the_worker_without_rerunning_or_renaming_it(self):
+        session = str(uuid4())
+        folder = desktop.state_root() / uuid4().hex
+        folder.mkdir(mode=0o700)
+        self.history.return_value.append(dict(role="assistant", text="Edited files"))
+        report = dict(
+            agent="grok",
+            title="Relay · Ferry · AGY → Grok Build · Worker",
+            session_id=session,
+            worktree=str(self.repo),
+            checkout={"path": str(self.repo)},
+            summary="Edited files",
+            tests=[{"exit_code": 1}],
+            patch=str(folder / "changes.patch"),
+        )
+        result = await desktop.show_worker(folder, report)
+        self.history.assert_awaited_once_with("grok", session, self.repo)
+        self.grok.assert_awaited_once_with(folder.name, title=report["title"])
+        self.assertEqual(result["status"], "confirmation_required")
+        self.assertNotIn("session_id", result)
+        self.assertEqual(report["session_id"], session)
+        brief = read_json(folder / "brief.json")
+        self.assertEqual(brief["original"]["resume"], f"grok --resume {session}")
+        self.assertEqual(brief["workspace"], str(self.repo))
+        self.assertEqual([m["text"] for m in brief["highlights"]], ["Edited files"])
+        self.assertEqual(read_json(folder / "context.json")["tests"], report["tests"])
+        for call in (self.seed, self.name, self.open, self.agy):
+            call.assert_not_awaited()
 
 
 class LaunchTests(unittest.IsolatedAsyncioTestCase):

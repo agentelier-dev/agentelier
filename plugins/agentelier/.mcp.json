@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "relay": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "--script",
+        "${CLAUDE_PLUGIN_ROOT}/server.py"
+      ]
+    }
+  }
+}

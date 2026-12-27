@@ -19,7 +19,15 @@ plugin = Path(__file__).resolve().parents[1] / "plugins" / "agentelier"
 with TemporaryDirectory() as temp:
     target = Path(temp) / "agentelier"
     skip = shutil.ignore_patterns(
-        ".claude-plugin", "__pycache__", ".ruff_cache", "agy", "mcp.json", "plugin.json"
+        ".claude-plugin",
+        ".cursor-plugin",
+        ".mcp.json",
+        "grok",
+        "__pycache__",
+        ".ruff_cache",
+        "agy",
+        "mcp.json",
+        "plugin.json",
     )
     shutil.copytree(plugin, target, ignore=skip)
     shutil.copytree(

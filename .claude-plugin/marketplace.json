@@ -1,6 +1,6 @@
 {
   "name": "agentelier",
   "owner": {"name": "Agentelier"},
-  "metadata": {"description": "Local tools for collaboration between Codex, Claude Code and AGY."},
+  "metadata": {"description": "Local tools for collaboration between Codex, Claude Code, AGY and Grok Build."},
   "plugins": [{"name": "agentelier", "source": "./plugins/agentelier"}]
 }

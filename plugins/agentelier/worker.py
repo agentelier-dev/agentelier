@@ -10,7 +10,7 @@ from contextlib import suppress
 from pathlib import Path
 from uuid import UUID
 
-from providers import ProviderError
+from providers import ProviderError, grok_command, grok_result
 
 WORK_SECONDS = 1200
 HANDOVER_SECONDS = 150
@@ -50,6 +50,8 @@ def _launch(agent, prompt, tests, handover, timeout):
         for argv in tests
         if argv and all(re.fullmatch(r"[a-zA-Z0-9._:/@+-]+", arg) for arg in argv)
     ]
+    if agent == "grok":
+        return [*grok_command(None if handover else commands), "-p"], prompt
     if agent == "claude":
         command = [
             "claude",
@@ -112,21 +114,25 @@ def _launch(agent, prompt, tests, handover, timeout):
 
 def _result(agent, log):
     session = answer = final = None
-    with log.open("rb") as stream:
-        for line in stream:
-            if not line.strip():
-                continue
-            final = json.loads(line)
-            if agent == "codex":
-                if final["type"] == "thread.started":
-                    session = final["thread_id"]
-                elif final["type"] == "item.completed":
-                    item = final["item"]
-                    if (
-                        item["type"] == "agent_message"
-                        and item.get("phase") == "final_answer"
-                    ):
-                        answer = item["text"]
+    if agent == "grok":
+        final = grok_result(log.read_bytes())
+        session, answer = final["sessionId"], final["text"]
+    else:
+        with log.open("rb") as stream:
+            for line in stream:
+                if not line.strip():
+                    continue
+                final = json.loads(line)
+                if agent == "codex":
+                    if final["type"] == "thread.started":
+                        session = final["thread_id"]
+                    elif final["type"] == "item.completed":
+                        item = final["item"]
+                        if (
+                            item["type"] == "agent_message"
+                            and item.get("phase") == "final_answer"
+                        ):
+                            answer = item["text"]
 
     if final and agent == "claude" and final["type"] == "result":
         if final["subtype"] == "success" and final["is_error"] is False:

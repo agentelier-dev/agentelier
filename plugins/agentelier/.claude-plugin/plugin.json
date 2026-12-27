@@ -1,6 +1,6 @@
 {
   "name": "agentelier",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": {
     "name": "Agentelier"
   },
@@ -8,18 +8,7 @@
   "repository": "https://github.com/agentelier-dev/agentelier",
   "license": "MIT",
   "icon": "./assets/mark.png",
-  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code and Antigravity.",
-  "mcpServers": {
-    "relay": {
-      "command": "uv",
-      "args": [
-        "run",
-        "--frozen",
-        "--script",
-        "${CLAUDE_PLUGIN_ROOT}/server.py"
-      ]
-    }
-  },
+  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
   "hooks": {
     "PreToolUse": [
       {

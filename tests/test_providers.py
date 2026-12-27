@@ -21,6 +21,12 @@ CLAUDE = {
     "structured_output": ANSWER,
 }
 AGY = {"status": "SUCCESS", "structured_output": ANSWER}
+GROK = {
+    "stopReason": "end_turn",
+    "structuredOutput": ANSWER,
+    "text": "Visible reply",
+    "thought": "private",
+}
 CODEX = {
     "type": "item.completed",
     "item": {
@@ -56,6 +62,11 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                 if name == "agy":
                     settings = json.loads(args[args.index("--settings") + 1])
                     self.assertIn("mcp(*)", settings["permissions"]["deny"])
+                elif name == "grok":
+                    self.assertEqual(args[-1], "-p")
+                    self.assertEqual(args[args.index("--deny") + 1], "*")
+                    self.assertEqual(args[args.index("--output-format") + 1], "json")
+                    self.assertNotIn("--allow", args)
                 else:
                     self.assertEqual(args[args.index("--tools") + 1], "")
             return await SPAWN(
@@ -83,6 +94,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             ("claude", json.dumps(CLAUDE)),
             ("claude", json.dumps([{"type": "system"}, CLAUDE])),
             ("agy", lines({"event": "init"}, {"event": "result", "result": AGY})),
+            ("grok", json.dumps(GROK, indent=2)),
             (
                 "codex",
                 lines({"type": "turn.started"}, CODEX, {"type": "turn.completed"}),
@@ -96,6 +108,12 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         cases = [
             ("claude", json.dumps({**CLAUDE, "is_error": True})),
             ("claude", json.dumps({**CLAUDE, "structured_output": []})),
+            ("grok", json.dumps({**GROK, "stopReason": "max_tokens"})),
+            ("grok", json.dumps({**GROK, "structuredOutputError": "invalid"})),
+            (
+                "grok",
+                json.dumps({"stopReason": "end_turn", "text": json.dumps(ANSWER)}),
+            ),
             (
                 "agy",
                 lines(

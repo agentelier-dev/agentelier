@@ -1,4 +1,4 @@
-# ABOUTME: Runs one isolated, schema-constrained CLI turn for Codex, Claude Code or AGY.
+# ABOUTME: Runs one isolated, schema-constrained CLI turn for a discussion peer.
 # ABOUTME: Reads only the final provider result and keeps raw diagnostics out of relay errors.
 
 import asyncio
@@ -16,8 +16,47 @@ class ProviderError(Exception):
     """A provider could not deliver a complete structured turn."""
 
 
+def grok_command(commands: list[str] | None = None) -> list[str]:
+    """Keep discussions and briefs tool-free. Workers may edit the checkout."""
+    args = [
+        "grok",
+        "--no-memory",
+        "--no-subagents",
+        "--disable-web-search",
+        "--verbatim",
+        "--sandbox",
+        "strict",
+        "--permission-mode",
+        "default",
+        "--output-format",
+        "json",
+    ]
+    if commands is None:
+        # Grok treats an empty --tools argument as the default toolset.
+        return [*args, "--deny", "*"]
+    tools = "read_file,list_dir,grep,write,search_replace,edit,apply_patch"
+    if commands:
+        tools += ",run_terminal_cmd,bash"
+    args.extend(["--tools", tools, "--deny", "MCPTool", "--allow", "Edit(./**)"])
+    for cmd in commands:
+        # Literal Bash rules also match longer commands by prefix. A single
+        # character class makes this a whole-command glob instead.
+        args.extend(["--allow", f"Bash([{cmd[0]}]{cmd[1:]})"])
+    return args
+
+
+def grok_result(stdout: bytes) -> dict:
+    """Grok emits one pretty-printed JSON document, including on schema failure."""
+    result = json.loads(stdout)
+    if result["stopReason"] != "end_turn" or result.get("structuredOutputError"):
+        raise ProviderError("grok returned an incomplete turn")
+    return result
+
+
 def _request(agent: str, prompt: str, schema: dict, directory: str):
     spec = json.dumps(schema)
+    if agent == "grok":
+        return [*grok_command(), "--json-schema", spec, "-p"], prompt
     if agent == "codex":
         path = Path(directory, "schema.json")
         path.write_text(spec, encoding="utf-8")
@@ -88,6 +127,8 @@ def _request(agent: str, prompt: str, schema: dict, directory: str):
 
 
 def _result(agent: str, stdout: bytes) -> dict:
+    if agent == "grok":
+        return grok_result(stdout)["structuredOutput"]
     if agent == "claude":
         events = json.loads(stdout)
         final = events[-1] if isinstance(events, list) else events

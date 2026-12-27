@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "matcher": "^MCP:handover$",
+        "command": "python3 ./grok/desktop_hook.py"
+      }
+    ]
+  }
+}

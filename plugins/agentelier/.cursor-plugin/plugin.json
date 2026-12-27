@@ -1,0 +1,23 @@
+{
+  "name": "agentelier-grok",
+  "version": "0.6.0",
+  "author": {
+    "name": "Agentelier"
+  },
+  "homepage": "https://agentelier.dev",
+  "repository": "https://github.com/agentelier-dev/agentelier",
+  "license": "MIT",
+  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
+  "hooks": "./grok/hooks.json",
+  "mcpServers": {
+    "relay": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "--script",
+        "${CURSOR_PLUGIN_ROOT}/server.py"
+      ]
+    }
+  }
+}
