@@ -4,7 +4,7 @@ Start with a small reproducible example. For a bug, include the macOS and client
 
 ## Plugin checks
 
-From the repository root, use Git and [uv](https://docs.astral.sh/uv/). The server declares dependencies in [server.py](plugins/agentelier/server.py). Export the committed lockfile so tests use the same versions. CI runs on macOS with Python 3.13.
+From the repository root, use Git and [uv](https://docs.astral.sh/uv/). The server declares dependencies in [server.py](plugins/agentelier/server.py). Export the committed lockfile so tests use the same versions. CI runs the offline tests on macOS and Linux with Python 3.13. Desktop integration requires macOS.
 
 ```sh
 mkdir -p .local
