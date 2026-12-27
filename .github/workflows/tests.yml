@@ -1,0 +1,57 @@
+# ABOUTME: Exercises the local relay with stubbed providers and locked Python dependencies.
+# ABOUTME: Checks the website build independently without publishing or using provider accounts.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Plugin on macOS
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.8"
+          enable-cache: false
+      - name: Lint and check formatting
+        run: |
+          uvx --from ruff==0.12.4 ruff check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
+          uvx --from ruff==0.12.4 ruff format --check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
+      - name: Run unit tests with the server lockfile
+        env:
+          PYTHONPATH: plugins/agentelier
+        run: |
+          mkdir -p .local
+          uv export --script plugins/agentelier/server.py --locked --output-file .local/requirements.txt
+          uv run --no-project --python 3.13 --with-requirements .local/requirements.txt python -m unittest discover -s tests -v
+
+  website:
+    name: Website build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: website/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build

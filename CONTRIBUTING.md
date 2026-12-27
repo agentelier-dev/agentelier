@@ -1,0 +1,52 @@
+# Contributing to Agentelier
+
+Start with a small reproducible example. For a bug, include the macOS and client versions, the source and destination agents, what you expected and the result status. Use synthetic data. Keep real session IDs, local paths and raw logs out of public issues. [Report security issues privately](SECURITY.md).
+
+## Plugin checks
+
+From the repository root, use Git and [uv](https://docs.astral.sh/uv/). The server declares dependencies in [server.py](plugins/agentelier/server.py). Export the committed lockfile so tests use the same versions. CI runs on macOS with Python 3.13.
+
+```sh
+mkdir -p .local
+uv export --script plugins/agentelier/server.py --locked --output-file .local/requirements.txt
+PYTHONPATH=plugins/agentelier uv run --no-project --python 3.13 \
+  --with-requirements .local/requirements.txt python -m unittest discover -s tests -v
+uvx --from ruff==0.12.4 ruff check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
+uvx --from ruff==0.12.4 ruff format --check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
+```
+
+Tests stub the paid providers. They exercise real Git worktrees, local subprocesses and Unix sockets. If you change server dependencies, run `uv lock --script plugins/agentelier/server.py` and include the updated lockfile.
+
+For changes to the plugin manifests, use the relevant client validators when available.
+
+```sh
+claude plugin validate plugins/agentelier --strict
+python3 scripts/install_agy.py --validate-only
+```
+
+To test a local build, add this checkout as the marketplace with `codex plugin marketplace add "$PWD"` or `claude plugin marketplace add "$PWD"`. Use a profile without the published marketplace of the same name. Follow the remaining [installation steps](README.md#install). For AGY, run the installer in this checkout.
+
+## Checking a client integration
+
+Live sessions use real provider accounts and quota. Use a disposable Git repository with a committed fixture, a failing test and no credentials. Check the directions affected by the change.
+
+- For discussions, revise the proposal and verify earlier votes no longer count.
+- For workers, check the source checkout stayed unchanged. Compare the saved patch and independent test logs with the worker report. Test both a background run and a request to show the completed worker.
+- For handovers, check the title and ID in the destination app. Verify the brief points to the exact source session, selected visible messages and intended checkout.
+
+## Website
+
+Use Node.js 24 and the pnpm version pinned in [website/package.json](website/package.json).
+
+```sh
+cd website
+pnpm install --frozen-lockfile
+pnpm build
+pnpm dev
+```
+
+For interaction changes, check mobile and desktop widths, keyboard navigation, reduced motion and video playback.
+
+## Pull requests
+
+Keep the change focused, explain the behavior it affects and list checks you ran. Include a regression test for behavior changes. Update the [relay skill](plugins/agentelier/skills/relay/SKILL.md) and public docs when changing a tool contract or setup step. Mark any live client checks you could not run.
