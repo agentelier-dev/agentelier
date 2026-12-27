@@ -31,3 +31,7 @@ with TemporaryDirectory() as temp:
     subprocess.run(["agy", "plugin", "validate", str(target), "--strict"], check=True)
     if not options.validate_only:
         subprocess.run(["agy", "plugin", "install", str(target)], check=True)
+        print(
+            "Check Antigravity Desktop > Plugins > Installed > Agentelier. "
+            "If Disabled, choose Enable and review the agentelier_relay/relay_context grant."
+        )

@@ -34,7 +34,7 @@ cd agentelier
 python3 scripts/install_agy.py
 ```
 
-The installer validates the package with AGY and installs its session hook and desktop sidecar. If Automations asks for access, review the permission for `mcp(agentelier_relay/relay_context)`. It lets the receiving conversation read Relay context.
+The installer validates the package and installs its session hook and desktop sidecar. In **Antigravity Desktop → Plugins → Installed → Agentelier**, check the status. Desktop can show **Disabled** even when the CLI reports `enabled: true`. If so, choose **Enable** and review the single `agentelier_relay/relay_context` grant. It lets the receiving conversation read the handover brief and linked history.
 
 ## Try it
 
@@ -115,7 +115,7 @@ Finish active discussions, save durable run IDs and start a fresh chat after cha
 | --- | --- | --- |
 | Codex | `codex plugin marketplace upgrade agentelier` then `codex plugin add agentelier@agentelier` | `codex plugin list --marketplace agentelier --json` |
 | Claude | `claude plugin marketplace update agentelier` then `claude plugin update agentelier@agentelier` | `claude plugin list --json` |
-| AGY | In the cloned repo, run `git pull --ff-only` then `python3 scripts/install_agy.py`. Toggle the plugin off and on to reload the sidecar. | `agy plugin list --json` |
+| AGY | In the cloned repo, run `git pull --ff-only` then `python3 scripts/install_agy.py`. Toggle the plugin off and on to reload the sidecar. | `agy plugin list --json` and [check Desktop](#antigravity) |
 
 To uninstall, run only the lines for your client.
 
