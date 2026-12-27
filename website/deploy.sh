@@ -1,5 +1,5 @@
 #!/bin/sh
-# ABOUTME: Packages the built Agentelier site as a static Cloudflare Worker.
+# ABOUTME: Packages the Agentelier site and its video handler as a Cloudflare Worker.
 # ABOUTME: Stages each release separately so stale assets cannot reach the two public domains.
 set -eu
 
@@ -20,14 +20,17 @@ stage=$(mktemp -d "$PWD/.cloudflare/release.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 output="$stage/.cloudflare/output/v0"
 worker="$output/workers/default"
-mkdir -p "$worker/assets"
+mkdir -p "$worker/assets" "$worker/bundle"
+cp films.js "$worker/bundle/films.js"
 cp -R dist/. "$worker/assets/"
 echo '{"buildContext":{"isPreview":false}}' > "$output/config.json"
 cat > "$worker/worker.config.json" <<'JSON'
 {
   "name": "agentelier",
   "compatibilityDate": "2026-03-01",
-  "assets": {},
+  "manifest": {"type": "partial", "mainModule": "films.js", "modules": {}},
+  "env": {"ASSETS": {"type": "assets"}},
+  "assets": {"runWorkerFirst": ["/films/worktrees.mp4", "/films/handover.mp4"]},
   "domains": ["agentelier.dev", "www.agentelier.dev"]
 }
 JSON

@@ -54,4 +54,5 @@ jobs:
         with:
           package_json_file: website/package.json
       - run: pnpm install --frozen-lockfile
+      - run: node --test films.test.js
       - run: pnpm build

@@ -1,6 +1,6 @@
 # Agentelier website
 
-The site uses Vite and Motion. Use Node.js 24 and the pnpm version pinned in [package.json](package.json). Run these commands from `website/`.
+The site uses Vite and Motion. Use Node.js 24 and the pnpm version pinned in [package.json](package.json). Two MP4 routes use a small Worker to support browser byte ranges. Run these commands from `website/`.
 
 ## Develop and build
 
@@ -12,11 +12,12 @@ pnpm dev
 Stop the development server when you’re ready to check the release build.
 
 ```sh
+node --test films.test.js
 pnpm build
 pnpm preview
 ```
 
-Check the page at mobile and desktop widths. Test the install commands, keyboard controls, reduced motion and each video. The deploy script publishes the contents of `dist/`, so rebuild after any changes.
+Check the page at mobile and desktop widths. Test the install commands, keyboard controls, reduced motion and each video. The deploy script publishes `films.js` and the contents of `dist/`, so rebuild after any changes.
 
 ## Deploy to Cloudflare
 
@@ -30,7 +31,7 @@ First, validate the built assets locally.
 
 The dry run checks packaging without uploading. Confirm the CLI finds the assets and finishes successfully. Its count includes subdirectories. Each run creates a clean staging directory inside the ignored `.cloudflare/` folder and removes it on exit.
 
-To publish the current build to **agentelier.dev** and **www.agentelier.dev**, run the production command. This deploys the static Worker named `agentelier` and applies both custom domains.
+To publish the current build to **agentelier.dev** and **www.agentelier.dev**, run the production command. This deploys the Worker named `agentelier` and applies both custom domains.
 
 ```sh
 ./deploy.sh --production
