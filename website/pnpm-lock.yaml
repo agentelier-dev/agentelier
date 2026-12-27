@@ -8,12 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 6.0.1
-        version: 6.0.1
-      '@fontsource-variable/fraunces':
-        specifier: 6.0.1
-        version: 6.0.1
+      '@fontsource-variable/outfit':
+        specifier: 6.0.0
+        version: 6.0.0
       '@lobehub/icons-static-svg':
         specifier: 1.107.0
         version: 1.107.0
@@ -30,11 +27,8 @@ importers:
 
 packages:
 
-  '@fontsource-variable/archivo@6.0.1':
-    resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
-
-  '@fontsource-variable/fraunces@6.0.1':
-    resolution: {integrity: sha512-pJIQNJ5Wkg0HlNkhGlqeSHkOKeHlJPhYE9kDREBEk2+WXuKY4npe7rAE4WpollFdsx25KcuEdba3Fi+r8TCZVw==}
+  '@fontsource-variable/outfit@6.0.0':
+    resolution: {integrity: sha512-hwzsy4fgMO65Rmb3brRQT2LE3EhrgPX7iK+gHWy/hoqcOCPSWXjHmKgtbR0Of690AaCdJ8p0WN6NxHqRHr1T9A==}
 
   '@lobehub/icons-static-svg@1.107.0':
     resolution: {integrity: sha512-eCcev8PGmtOMm67S/bzLHM/XH9XOMbdv5PW8h2gfpT7O81DbD+dz+91+I5P9YPS1HdLXViXFsHZH/jUBBvJNcA==}
@@ -357,9 +351,7 @@ packages:
 
 snapshots:
 
-  '@fontsource-variable/archivo@6.0.1': {}
-
-  '@fontsource-variable/fraunces@6.0.1': {}
+  '@fontsource-variable/outfit@6.0.0': {}
 
   '@lobehub/icons-static-svg@1.107.0': {}
 

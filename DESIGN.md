@@ -8,7 +8,7 @@ The two strokes and dot form an A. Keep all three shapes together, with the heig
 
 ## Page
 
-Use paper `#fbfaf5`, ink `#191813` and vermilion `#fa4824`. Darken the red for display type on paper and lighten it for active controls on ink. Keep instructions in high-contrast ink. Archivo carries the commands’ surrounding text, navigation and headlines. Fraunces italic gives emphasis to the second half of a headline. Use system monospace for commands.
+Use paper `#fbfaf5`, ink `#191813` and vermilion `#fa4824`. Darken the red for display type on paper and lighten it for active controls on ink. Keep instructions in high-contrast ink. Set headlines in upright Outfit at weight 750 with –0.04em tracking. Use color for emphasis. Set body text in Outfit at 450, controls around 630, and commands in system monospace.
 
 ## Interaction
 

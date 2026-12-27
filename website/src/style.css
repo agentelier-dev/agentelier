@@ -1,18 +1,10 @@
 /* ABOUTME: Sets the paper, ink, and vermilion palette of the Agentelier landing page. */
 /* ABOUTME: Scales the two-column editorial layout to one column on narrow screens. */
 @font-face {
-  font-family: Archivo;
-  src: url("@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2")
+  font-family: Outfit;
+  src: url("@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2")
     format("woff2");
   font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: Fraunces;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2")
-    format("woff2");
-  font-weight: 100 900;
-  font-style: italic;
   font-display: swap;
 }
 :root {
@@ -25,10 +17,10 @@
   color: var(--ink);
   background: var(--paper);
   font:
-    500 100%/1.5 Archivo,
+    450 100%/1.5 Outfit,
     Arial,
     sans-serif;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.009em;
   scroll-behavior: smooth;
   scroll-padding-top: 24px;
 }
@@ -146,9 +138,9 @@ nav a,
 .github,
 .actions,
 .more {
-  font-weight: 620;
+  font-weight: 630;
   font-size: clamp(16px, 1.18vw, 19px);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.013em;
   gap: 0.45em;
 }
 nav a,
@@ -191,43 +183,31 @@ header nav {
 }
 h1,
 h2 {
-  font-weight: 696;
-  letter-spacing: -0.063em;
-  word-spacing: 0.052em;
-  line-height: 0.98;
-  font-size: clamp(56px, 7.2vw, 121px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-wrap: balance;
 }
 h1 {
-  white-space: nowrap;
+  font-size: min(7.09vw, 116px);
   margin-left: -0.04em;
 }
-em {
-  display: inline-block;
-  font:
-    italic 475 1.09em/0.98 Fraunces,
-    Georgia,
-    serif;
-  font-variation-settings:
-    "opsz" 110,
-    "SOFT" 26,
-    "WONK" 1;
-  letter-spacing: -0.048em;
-  word-spacing: 0.092em;
-}
-h1 em {
+h1 span,
+h2 span {
   color: var(--rust);
 }
 .intro p,
 .episodes p,
 .instructions p,
 details p {
-  font-size: clamp(18px, 1.49vw, 24px);
+  font-size: clamp(18px, 1.46vw, 24px);
   font-weight: 450;
-  line-height: 1.47;
-  letter-spacing: -0.018em;
+  line-height: 1.48;
+  letter-spacing: -0.011em;
+  text-wrap: pretty;
 }
 .intro p {
-  max-width: min(23.8em, 94%);
+  max-width: min(24.4em, 94%);
   margin: clamp(24px, 2.1vw, 36px) 0 clamp(29px, 2.6vw, 44px);
 }
 .actions {
@@ -273,7 +253,7 @@ details p {
 .providers a {
   font-size: clamp(22px, 2.02vw, 34px);
   font-weight: 670;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.028em;
   gap: 0.39em;
 }
 .providers img {
@@ -308,13 +288,9 @@ details p {
   padding-block: clamp(84px, 8.7vw, 142px);
 }
 h2 {
-  font-size: clamp(50px, 5.25vw, 86px);
-  line-height: 1;
+  font-size: min(4.9vw, 80px);
 }
-h2 em {
-  color: var(--rust);
-}
-.episodes em {
+.episodes h2 span {
   color: #ff6444;
 }
 .episodes p,
@@ -400,7 +376,7 @@ details p a,
   font-weight: 625;
   min-height: 46px;
   border-bottom: 3px solid transparent;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 .platform button[aria-pressed="true"] {
   border-color: var(--accent);
@@ -417,7 +393,7 @@ details p a,
 h3 {
   font-size: 1.05em;
   font-weight: 625;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.012em;
 }
 .snippet-head {
   gap: 14px;
@@ -447,9 +423,7 @@ pre {
 }
 .example p {
   font-size: clamp(17px, 1.32vw, 21px);
-  letter-spacing: -0.025em;
   line-height: 1.5;
-  font-weight: 455;
 }
 .hint {
   margin: 14px 0;
@@ -478,7 +452,9 @@ summary::-webkit-details-marker {
 }
 summary::after {
   content: "+";
-  font: 400 1.35em/1 Archivo;
+  font:
+    400 1.35em/1 Outfit,
+    sans-serif;
 }
 details[open] summary::after {
   content: "−";
@@ -570,6 +546,7 @@ details p {
   }
   h1 {
     font-size: clamp(55px, 12.6vw, 92px);
+    margin-left: 0;
   }
   .intro p {
     font-size: clamp(18px, 3vw, 21px);
@@ -645,12 +622,12 @@ details p {
     gap: 38px;
   }
   h1 {
-    font-size: 14.5vw;
+    font-size: 15.7vw;
   }
   .intro p {
     line-height: 1.45;
     margin: 22px auto 26px;
-    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
   .actions {
     gap: 22px;

@@ -43,4 +43,4 @@ Open [the live site](https://agentelier.dev) and [the www domain](https://www.ag
 
 The [design notes](../DESIGN.md) describe the brand kit and illustration. The two captioned films are silent, illustrative reconstructions of the Moon Ferry example, edited for time. Each MP4 has a same-name WebP poster and English WebVTT track.
 
-Archivo and Fraunces are distributed under their respective SIL Open Font Licenses. Provider glyphs are from [Lobe Icons](https://github.com/lobehub/lobe-icons) under MIT. The [license files](public/licenses) ship alongside the site. Product names and trademarks belong to their owners. Agentelier is an independent project.
+Outfit is distributed under the SIL Open Font License. Provider glyphs are from [Lobe Icons](https://github.com/lobehub/lobe-icons) under MIT. The [license files](public/licenses) ship alongside the site. Product names and trademarks belong to their owners. Agentelier is an independent project.

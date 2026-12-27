@@ -10,8 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "6.0.1",
-    "@fontsource-variable/fraunces": "6.0.1",
+    "@fontsource-variable/outfit": "6.0.0",
     "@lobehub/icons-static-svg": "1.107.0",
     "motion": "15.0.3"
   },
