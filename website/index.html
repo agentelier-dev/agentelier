@@ -1,0 +1,449 @@
+<!-- ABOUTME: Presents Agentelier and two illustrated walks through a coding task on macOS. -->
+<!-- ABOUTME: Includes provider-specific installation commands and a prompt for the first chat. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentelier — Codex, Claude Code and Antigravity in concert</title>
+    <meta
+      name="description"
+      content="Delegate coding tasks in separate Git worktrees, compare tested patches, and hand over a session directly between Codex, Claude Code and Antigravity. Open source for macOS."
+    />
+    <meta name="theme-color" content="#fbfaf5" />
+    <link rel="canonical" href="https://agentelier.dev/" />
+    <link rel="icon" href="/brand/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/mark.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Agentelier — Your agents, in concert." />
+    <meta
+      property="og:description"
+      content="Get Codex, Claude Code and Antigravity working together, right inside the coding app you already use."
+    />
+    <meta property="og:url" content="https://agentelier.dev/" />
+    <meta
+      property="og:image"
+      content="https://agentelier.dev/brand/social.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="A computer conducting two other computers with a shared printout of code."
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a href="#top" class="logo"
+        ><img
+          src="/brand/agentelier.svg"
+          width="499"
+          height="100"
+          alt="Agentelier home"
+      /></a>
+      <nav aria-label="Main">
+        <a href="#films">How it works</a><a href="#install">Install</a
+        ><a
+          class="docs"
+          href="https://github.com/agentelier-dev/agentelier#readme"
+          >Docs
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+          >
+            <path d="M5 19 19 5M5 5h14v14" /></svg
+        ></a>
+      </nav>
+      <a href="https://github.com/agentelier-dev/agentelier" class="github"
+        ><img
+          src="./node_modules/@lobehub/icons-static-svg/icons/github.svg"
+          alt=""
+          width="24"
+          height="24" />
+        GitHub
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+        >
+          <path d="M5 19 19 5M5 5h14v14" /></svg
+      ></a>
+    </header>
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="headline">
+        <div class="intro">
+          <h1 id="headline">Your agents,<br /><em>in concert.</em></h1>
+          <p>
+            Agentelier connects Codex, Claude Code and Antigravity. Delegate
+            tasks, review tested patches and hand off sessions right inside your
+            coding app.
+          </p>
+          <div class="actions">
+            <a href="#install" class="primary"
+              >Get started
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+              >
+                <path d="M5 19 19 5M5 5h14v14" /></svg
+            ></a>
+            <a href="#films" class="watch"
+              ><span
+                ><svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M6 4.65Q6 2 8.25 3.32l12.18 7.35q2.2 1.33 0 2.66L8.25 20.68Q6 22 6 19.35Z"
+                  /></svg></span
+              >Watch demo</a
+            >
+          </div>
+        </div>
+        <img
+          class="orchestra"
+          src="/art/orchestra.webp"
+          width="1536"
+          height="1024"
+          fetchpriority="high"
+          alt="An orange computer conducts two smaller computers as they type a shared ribbon of code."
+        />
+      </section>
+      <nav class="providers wrap" aria-label="Install in your preferred app">
+        <a href="#install" data-app="codex"
+          ><img
+            src="./node_modules/@lobehub/icons-static-svg/icons/codex.svg"
+            alt=""
+            width="24"
+            height="24"
+          />
+          Codex</a
+        ><svg
+          aria-hidden="true"
+          class="exchange"
+          viewBox="0 0 108 24"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.7"
+        >
+          <path d="m8 6-6 6 6 6m92 0 6-6-6-6M3 12h102" /></svg
+        ><a href="#install" data-app="claude"
+          ><img
+            src="./node_modules/@lobehub/icons-static-svg/icons/claude.svg"
+            alt=""
+            width="24"
+            height="24"
+          />
+          Claude Code</a
+        ><svg
+          aria-hidden="true"
+          class="exchange"
+          viewBox="0 0 108 24"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.7"
+        >
+          <path d="m8 6-6 6 6 6m92 0 6-6-6-6M3 12h102" /></svg
+        ><a href="#install" data-app="antigravity"
+          ><img
+            src="./node_modules/@lobehub/icons-static-svg/icons/antigravity.svg"
+            alt=""
+            width="24"
+            height="24"
+          />
+          Antigravity</a
+        >
+      </nav>
+      <section id="films" aria-labelledby="demo-heading">
+        <div class="wrap theatre">
+          <div class="episodes">
+            <h2 id="demo-heading">How it <em>works.</em></h2>
+            <p>
+              Start in any of the three apps. One skill, <strong>relay</strong>,
+              brings the others into the job.
+            </p>
+            <div
+              class="playlist"
+              role="group"
+              aria-label="Choose a 30-second walkthrough"
+            >
+              <button
+                data-film="worktrees"
+                aria-pressed="true"
+                aria-controls="screen"
+              >
+                Delegate &amp; review
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M6 4.65Q6 2 8.25 3.32l12.18 7.35q2.2 1.33 0 2.66L8.25 20.68Q6 22 6 19.35Z"
+                  />
+                </svg>
+              </button>
+              <button
+                data-film="handover"
+                aria-pressed="false"
+                aria-controls="screen"
+              >
+                Hand over a session
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M6 4.65Q6 2 8.25 3.32l12.18 7.35q2.2 1.33 0 2.66L8.25 20.68Q6 22 6 19.35Z"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <figure>
+            <div id="screen">
+              <video
+                aria-label="Delegate and review"
+                controls
+                playsinline
+                preload="none"
+                width="1600"
+                height="900"
+                poster="/films/worktrees.webp"
+                src="/films/worktrees.mp4"
+              >
+                <track
+                  kind="captions"
+                  src="/films/worktrees.vtt"
+                  srclang="en"
+                  label="English"
+                />
+              </video>
+              <video
+                aria-label="Hand over a session"
+                hidden
+                controls
+                playsinline
+                preload="none"
+                width="1600"
+                height="900"
+                poster="/films/handover.webp"
+                src="/films/handover.mp4"
+              >
+                <track
+                  kind="captions"
+                  src="/films/handover.vtt"
+                  srclang="en"
+                  label="English"
+                />
+              </video>
+            </div>
+            <figcaption>
+              <span>Illustrated demo from the Moon Ferry tests</span
+              ><span>00:30</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="install wrap" id="install" aria-labelledby="get">
+        <div class="instructions">
+          <h2 id="get">Get <em>started.</em></h2>
+          <p>
+            Install Agentelier where you chat. It runs locally on macOS with
+            Git, <a href="https://docs.astral.sh/uv/">uv</a>, Python 3.11+ and
+            your agents’ signed-in CLIs.
+          </p>
+          <p>
+            No extra desktop app. You keep your accounts, approval prompts and
+            provider costs.
+          </p>
+          <a
+            class="more"
+            href="https://github.com/agentelier-dev/agentelier#install"
+            >Read the setup guide
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+            >
+              <path d="M5 19 19 5M5 5h14v14" /></svg
+          ></a>
+        </div>
+        <div class="setup">
+          <div role="group" aria-label="Installation platform" class="platform">
+            <button data-app="codex" aria-pressed="true">
+              <img
+                src="./node_modules/@lobehub/icons-static-svg/icons/codex.svg"
+                alt=""
+                width="24"
+                height="24"
+              />
+              Codex</button
+            ><button data-app="claude" aria-pressed="false">
+              <img
+                src="./node_modules/@lobehub/icons-static-svg/icons/claude.svg"
+                alt=""
+                width="24"
+                height="24"
+              />
+              Claude Code</button
+            ><button data-app="antigravity" aria-pressed="false">
+              <img
+                src="./node_modules/@lobehub/icons-static-svg/icons/antigravity.svg"
+                alt=""
+                width="24"
+                height="24"
+              />
+              Antigravity
+            </button>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <h3>Run in Terminal</h3>
+              <button
+                class="copy"
+                data-copy="commands"
+                aria-label="Copy commands"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="8" y="8" width="13" height="13" rx="2.5" />
+                  <path
+                    d="M15.5 5.5V5A2 2 0 0 0 13.5 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"
+                  /></svg
+                ><span>Copy</span>
+              </button>
+            </div>
+            <pre><code id="commands">codex plugin marketplace add agentelier-dev/agentelier
+codex plugin add agentelier@agentelier</code></pre>
+          </div>
+          <p class="hint" hidden>
+            Review the Antigravity sidecar permission when prompted. Already
+            cloned the project? Run the installer from its root.
+          </p>
+          <div class="snippet example">
+            <div class="snippet-head">
+              <h3>Try in a new <span id="host">Codex</span> chat</h3>
+              <button class="copy" data-copy="prompt" aria-label="Copy prompt">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="8" y="8" width="13" height="13" rx="2.5" />
+                  <path
+                    d="M15.5 5.5V5A2 2 0 0 0 13.5 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"
+                  /></svg
+                ><span>Copy</span>
+              </button>
+            </div>
+            <p id="prompt">
+              $agentelier:relay Ask Claude Code and Antigravity to review a
+              boarding rule. We have ten seats and groups of six, five and five
+              in line. Keep each group together. Who should board and why?
+            </p>
+          </div>
+          <p class="sr" role="status" id="status"></p>
+        </div>
+      </section>
+      <section class="details wrap" aria-label="Working with Relay">
+        <h2>Inside the <em>workshop.</em></h2>
+        <details>
+          <summary>Can I give two agents the same task?</summary>
+          <p>
+            Yes. Tell Relay which agents to use, what to change and which tests
+            to run. Each gets a new Git worktree from the same commit. Relay
+            reruns the tests and returns both patches and logs to your chat. You
+            choose what to merge.
+          </p>
+        </details>
+        <details>
+          <summary>Can they discuss a decision first?</summary>
+          <p>
+            Ask Relay to get a second opinion or agree on a plan. The agents can
+            revise a proposal and vote on the same version. If they run out of
+            turns, you see where they disagree. For code, you can set a test
+            goal and allow up to three attempts per agent.
+          </p>
+        </details>
+        <details>
+          <summary>Where do sessions show up?</summary>
+          <p>
+            Workers stay in the background unless you ask to see them. They may
+            still appear in CLI history. A handover always requests a new
+            conversation in the destination desktop app. Look for a title
+            starting with “Relay”. Install and sign in to that app first.
+          </p>
+        </details>
+        <details>
+          <summary>What travels with a handover?</summary>
+          <p>
+            The receiver gets the checkout, a short brief, next steps, selected
+            visible messages and a link to local history. It can read more when
+            needed. Private reasoning and raw tool output stay out of the
+            export. Your chosen providers still process the work you send them.
+            <a
+              href="https://github.com/agentelier-dev/agentelier/blob/main/SECURITY.md"
+              >Read the privacy notes</a
+            >.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <img
+        class="workshop"
+        loading="lazy"
+        src="/art/workshop.svg"
+        width="1440"
+        height="540"
+        alt="Three agents writing, cutting and checking a single strip of code across three app windows."
+      />
+      <div class="foot">
+        <div class="wrap">
+          <a href="#top" class="logo"
+            ><img
+              src="/brand/agentelier-reverse.svg"
+              width="499"
+              height="100"
+              alt="Agentelier home"
+          /></a>
+          <nav aria-label="Project">
+            <a
+              href="https://github.com/agentelier-dev/agentelier/blob/main/LICENSE"
+              >MIT License</a
+            ><a
+              href="https://github.com/agentelier-dev/agentelier/releases/latest"
+              >Releases</a
+            ><a href="https://github.com/agentelier-dev/agentelier"
+              >GitHub
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+              >
+                <path d="M5 19 19 5M5 5h14v14" /></svg
+            ></a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

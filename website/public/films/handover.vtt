@@ -1,0 +1,35 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.190
+Hand off a Codex session to Claude Code.
+
+00:00:03.420 --> 00:00:06.900
+Use $agentelier:relay in Codex. Specify
+the recipient and the checkout to continue in.
+
+00:00:06.960 --> 00:00:10.660
+Ask for the original session link, a key
+message and a next step.
+
+00:00:10.930 --> 00:00:14.000
+Relay shares a short brief and links the
+source session and its visible history.
+
+00:00:14.060 --> 00:00:16.970
+The work stays in the same checkout.
+
+00:00:17.240 --> 00:00:20.000
+A named handover opens in Claude Code.
+Claude acknowledges the brief and waits.
+
+00:00:20.060 --> 00:00:23.040
+Ask Claude to check the example
+from the first user message.
+
+00:00:23.340 --> 00:00:26.030
+Claude retrieves the linked message
+and patch, then checks the result.
+
+00:00:26.110 --> 00:00:29.900
+Both choices fill twelve seats. The earliest
+party breaks the tie, so eight and four board.

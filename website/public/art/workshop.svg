@@ -1,0 +1,39 @@
+<!-- ABOUTME: Three coding agents pass one printout through their native app windows. -->
+<!-- ABOUTME: The bottom edge joins the dark background of the page footer. -->
+<svg xmlns="http://www.w3.org/2000/svg" font-size="16" font-family="Helvetica,Arial,sans-serif" font-weight="bold" viewBox="0 0 1440 540" role="img" aria-labelledby="st sd">
+<title id="st">Three agents in one workshop</title>
+<desc id="sd">A workshop with a three-toothed roof. Each bay is an app window: Codex, Claude Code and Antigravity. Inside, three agents draw, saw and inspect one long vermilion sheet of code running through every room.</desc>
+<path fill="#191813" d="M0 6L480 126V6L960 126V6L1440 126V540H0z"/>
+<!-- rooms -->
+<g fill="#fbfaf5"><path d="M22 160a12 12 0 0 1 12-12H446a12 12 0 0 1 12 12V432H22z"/><path d="M502 160a12 12 0 0 1 12-12H926a12 12 0 0 1 12 12V432H502z"/><path d="M982 160a12 12 0 0 1 12-12H1406a12 12 0 0 1 12 12V432H982z"/></g>
+<g fill="#e6dbc5"><path d="M22 182H130V432H22zM502 356H938V432H502zM1310 182H1418V432H1310z"/></g>
+<path d="M22 182H458M502 182H938M982 182H1418" stroke="#191813" stroke-width="3"/>
+<g fill="#191813"><circle cx="40" cy="165" r="5"/><circle cx="56" cy="165" r="5"/><circle cx="72" cy="165" r="5"/><circle cx="520" cy="165" r="5"/><circle cx="536" cy="165" r="5"/><circle cx="552" cy="165" r="5"/><circle cx="1000" cy="165" r="5"/><circle cx="1016" cy="165" r="5"/><circle cx="1032" cy="165" r="5"/>
+<text x="240" y="171" text-anchor="middle">Codex</text><text x="720" y="171" text-anchor="middle">Claude Code</text><text x="1200" y="171" text-anchor="middle">Antigravity</text>
+<text class="c" x="520" y="210">&gt; /agentelier:relay</text></g>
+<!-- interface furniture -->
+<g stroke="#191813" stroke-width="5" opacity=".32"><path d="M38 206h66M38 226h48M38 246h74M38 266h40M356 210h84M382 226h58M520 232h90M520 250h62M520 268h76M840 232h78M862 250h56M1000 210h74M1016 228h84M1016 246h52M1000 264h38M1326 206h70M1338 226h52M1338 246h60M1326 266h44"/></g>
+<!-- agents -->
+<g fill="#191813">
+<path d="M142 432C142 326 178 292 244 292S346 326 346 432z"/><circle cx="256" cy="246" r="50"/>
+<path d="M612 432L632 296H776L798 432z"/><rect x="662" y="194" width="96" height="92" rx="5" transform="rotate(7 710 240)"/>
+<path d="M1096 432C1100 332 1128 298 1190 298S1284 332 1290 432z"/><path d="M1186 186L1250 288H1130z" stroke="#191813" stroke-width="12" stroke-linejoin="round"/>
+</g>
+<g fill="#fbfaf5"><path d="M258 248h9v20h-9zM282 246h9v20h-9zM706 242h10v20h-10zM734 245h10v20h-10zM1180 254h9v20h-9zM1204 254h9v20h-9z"/></g>
+<!-- one sheet, three benches -->
+<path fill="#fa4824" d="M58 388H1372C1412 388 1426 408 1426 446V540H1376V450C1376 438 1372 434 1360 434H58z"/>
+<circle cx="58" cy="406" r="36" fill="#fa4824"/><path d="M58 406a8 8 0 0 1 14 5a16 16 0 0 1-31-3a21 21 0 0 1 40-6" fill="none" stroke="#191813" stroke-width="4"/>
+<path d="M112 402h50M112 418h84M178 402h70M478 402h74M478 418h42M568 402h40M536 418h72M842 402h60M842 418h94M920 402h60M956 418h48M998 402h72M1022 418h40M1306 402h50M1306 418h34" stroke="#191813" stroke-width="5"/>
+<path d="M1401 456v18M1401 484v34" stroke="#191813" stroke-width="5"/>
+<!-- pencil -->
+<path d="M266 418C292 398 304 428 332 414" fill="none" stroke="#fbfaf5" stroke-width="5" stroke-linecap="round"/>
+<path d="M334 414l9-24 58-80 17 12-58 80z" fill="#fbfaf5" stroke="#191813" stroke-width="5" stroke-linejoin="round"/><path d="M334 414l5-14 8 6z" fill="#191813"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M316 334L350 390L382 358" stroke="#fbfaf5" stroke-width="38"/><path d="M310 326L350 388L380 360" stroke="#191813" stroke-width="28"/><path d="M168 350L156 398L206 408" stroke="#fbfaf5" stroke-width="36"/><path d="M172 340L156 398L204 408" stroke="#191813" stroke-width="28"/></g>
+<!-- saw -->
+<path d="M786 308L626 432l-10 26 12-3 3-13 13 2 3-13 13 2 3-13 13 2 3-13 13 2 3-13 13 2 3-13 13 2 3-13 13 2 3-13 13 2L826 350z" fill="#fbfaf5" stroke="#191813" stroke-width="5" stroke-linejoin="round"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M764 318L858 362L818 324" stroke="#fbfaf5" stroke-width="38"/><path d="M760 314L856 360L816 324" stroke="#191813" stroke-width="28"/><path d="M640 326L574 372L588 408" stroke="#fbfaf5" stroke-width="38"/><path d="M644 322L574 372L588 408" stroke="#191813" stroke-width="28"/></g>
+<!-- glass -->
+<circle cx="1134" cy="398" r="45" fill="#fbfaf5" stroke="#191813" stroke-width="11"/><path d="M1112 398l16 17 30-36" fill="none" stroke="#fa4824" stroke-width="12"/><path d="M1170 370l36-28" stroke="#191813" stroke-width="16" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1262 340L1286 402L1236 410" stroke="#fbfaf5" stroke-width="36"/><path d="M1256 332L1284 400L1236 410" stroke="#191813" stroke-width="28"/></g>
+<circle cx="1208" cy="342" r="18" fill="#191813" stroke="#fbfaf5" stroke-width="5"/>
+</svg>
