@@ -10,7 +10,7 @@ Use trusted repositories and test commands. A Git worktree separates edits, but 
 
 **Independent verification runs on your Mac outside the worker’s sandbox.** Relay starts the supplied commands directly as your user. Even a familiar test command can execute code the worker just changed. Use an environment without production credentials, sensitive data or connections to live services. Review generated files, test changes and logs as well as the implementation.
 
-Grok workers request the CLI’s strict sandbox and limit automatic shell permissions to representable test commands. On macOS, child processes can still have network access. The sandbox does not make an untrusted repository safe to run.
+Grok workers request the CLI’s strict sandbox. Relay adds shell permission rules for simple test commands. Grok normalizes commands and can also allow read-only operations such as listing files. These rules do not guarantee exact argument matching. On macOS, child processes can still have network access. Use only trusted repositories.
 
 ## What other agents receive
 
@@ -25,6 +25,8 @@ Agentelier runs a local MCP server over standard input and output. Antigravity�
 ## Storage and cleanup
 
 Worktree and handover runs persist under `~/.local/state/agent-relay/<id>/`. Depending on the run, this can include requests, provider output, test logs, Git patches, reports, handover briefs and visible message history. Keep run IDs and directories private.
+
+Starting in 0.6.1, Relay writes only the session ID and final report to a Grok worker’s `worker.jsonl`. Version 0.6.0 saved the full Grok CLI response there, which could include private reasoning. Upgrading leaves existing logs in place. Keep those files private. Grok’s own history and separate diagnostic logs have their own retention settings.
 
 1. Save or integrate the changes you need. Check the worker checkout for uncommitted files, including artifacts created by verification.
 2. From the source repository, use `git worktree list` to confirm the path, then `git worktree remove <path>` for a clean worker checkout. Once the branch is merged, use `git branch -d <branch>`.

@@ -56,7 +56,9 @@ For the terminal, sign in with `grok login`. To start Relay from a Grok CLI chat
 grok plugin install 'agentelier-dev/agentelier#plugins/agentelier' --trust
 ```
 
-Tested with Grok Build Desktop 3.36.4 and Grok CLI 1.0.116. The desktop can host discussions and delegate to other agents with its own sign-in. Background calls **to** Grok need the CLI account.
+Check the installed version with `grok plugin details agentelier`. In a new local chat, try “Use Relay to ask Grok for an example where a queue’s empty marker could be mistaken for real data.” A reply confirms the CLI can take background work. Grok Build Desktop uses its own sign-in.
+
+We tested Grok Build Desktop 3.36.4 and Grok CLI 1.0.116 on macOS. Forcing `--sandbox strict` on the **host** terminal blocked the local MCP server in our test. If the server cannot start under your policy, use the installed desktop plugin as host. Relay still requests the strict sandbox for delegated Grok workers.
 
 ## Try it
 
