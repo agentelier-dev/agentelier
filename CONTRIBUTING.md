@@ -25,7 +25,7 @@ python3 scripts/install_agy.py --validate-only
 grok plugin validate plugins/agentelier
 ```
 
-To test a local build, add this checkout as the marketplace with `codex plugin marketplace add "$PWD"` or `claude plugin marketplace add "$PWD"`. Use a profile without the published marketplace of the same name. Follow the remaining [installation steps](README.md#install). For AGY, run the installer in this checkout.
+To test a local build, add this checkout as the marketplace with `codex plugin marketplace add "$PWD"` or `claude plugin marketplace add "$PWD"`. Use a profile without the published marketplace of the same name. Follow the remaining [installation steps](GUIDE.md#install). For AGY, run the installer in this checkout.
 
 ## Checking a client integration
 

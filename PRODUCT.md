@@ -12,7 +12,7 @@ Static HTML with Motion for JavaScript, bundled by Vite. Cloudflare serves the s
 
 ## Users
 
-Developers working with one or more coding assistants who want to coordinate edits across providers while retaining their existing conversation and tools.
+Developers who pay for multiple coding agents and want to use those subscriptions together while keeping their existing conversations, coding apps and CLIs.
 
 ## Product Purpose
 
@@ -24,4 +24,4 @@ Run from the coding app the developer already uses. Agentelier brings a shared r
 
 ## Evidence
 
-The public demos illustrate real workflow outcomes from a small seating algorithm problem. Tests and changes stay available for review. Avoid guarantees about model quality, desktop focus, costs or automatic approval.
+The public demos show agents coordinating a webhook fix and handing over a failing invoice date test. The examples directory contains both reproductions. Tests and changes stay available for review. Avoid guarantees about model quality, desktop focus, costs or automatic approval.
