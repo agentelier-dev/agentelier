@@ -19,6 +19,12 @@ pnpm preview
 
 Check the page at mobile and desktop widths. Test the install commands, keyboard controls, reduced motion and each video. The deploy script publishes `films.js` and the contents of `dist/`, so rebuild after any changes.
 
+### Playback checks
+
+1. In Chrome and WebKit, load `/#films` and `/?film=handover#films`. Each should show its own poster and example link. Click or tap the middle of the poster before touching the native controls.
+2. At 667 × 375, choose **Watch demo** from the top of the page. Check the entire frame scrolls into view and switching films pauses the other video.
+3. Enable English captions, seek, then let each film end. Focus the poster and press Space to replay. Blocking an MP4 request should reveal a direct link to the film.
+
 ## Deploy to Cloudflare
 
 Use the [Cloudflare CLI](https://developers.cloudflare.com/cf/) (`cf`) signed in to the account that owns the domain. The script uses the v0 build output format supported by `cf` 1.0.0-beta.12. Set `CLOUDFLARE_ACCOUNT_ID` in your shell to the target account ID. Keep credentials and account configuration out of the repository.
@@ -41,6 +47,6 @@ Open [the live site](https://agentelier.dev) and [the www domain](https://www.ag
 
 ## Assets
 
-The [design notes](../DESIGN.md) describe the brand kit and illustration. The two captioned films are silent, illustrative reconstructions of the Moon Ferry example, edited for time. Each MP4 has a same-name WebP poster and English WebVTT track.
+The [design notes](../DESIGN.md) describe the brand kit and illustration. The two silent, captioned films illustrate the [coding examples](../examples) with condensed conversations. Each MP4 has a same-name WebP poster and English WebVTT track.
 
 Outfit is distributed under the SIL Open Font License. Provider glyphs are from [Lobe Icons](https://github.com/lobehub/lobe-icons) under MIT. The [license files](public/licenses) ship alongside the site. Product names and trademarks belong to their owners. Agentelier is an independent project.

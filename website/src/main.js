@@ -26,22 +26,70 @@ if (!reduced.matches) {
 }
 const videos = all("#screen video");
 const episodes = all("[data-film]");
+const examples = all("#films figcaption a");
+const poster = select("#play-film");
+const filmError = select("#film-error");
+let current;
 
-function play(index) {
+function showFilm(index) {
+  current = videos[index];
   episodes.forEach((button, i) => {
     button.setAttribute("aria-pressed", i === index);
     if (i !== index) videos[i].pause();
     videos[i].hidden = i !== index;
+    examples[i].hidden = i !== index;
   });
-  const film = videos[index];
-  enter(film);
-  film.play().catch(() => film.focus({ preventScroll: true }));
 }
 
-episodes.forEach((button, i) =>
-  button.addEventListener("click", () => play(i)),
+function showPoster() {
+  poster.hidden = false;
+  current.controls = false;
+  poster.style.backgroundImage = `url("${current.poster}")`;
+  const action = current.ended ? "Replay" : "Play";
+  poster.setAttribute(
+    "aria-label",
+    `${action} “${current.getAttribute("aria-label")}”`,
+  );
+}
+
+function play() {
+  const film = current;
+  const { top, bottom } = film.getBoundingClientRect();
+  if (top < 0 || bottom > innerHeight) film.scrollIntoView({ block: "center" });
+  const focusPlayer = document.activeElement.matches("#play-film, .watch");
+  film.controls = true;
+  poster.hidden = true;
+  filmError.hidden = true;
+  if (focusPlayer) film.focus({ preventScroll: true });
+  enter(film);
+  if (film.error) film.load();
+  film.play().catch((error) => {
+    if (film !== current || error.name === "AbortError") return;
+    filmError.querySelector("a").href = film.src;
+    filmError.hidden = false;
+  });
+}
+
+showFilm(
+  new URLSearchParams(location.search).get("film") === "handover" ? 1 : 0,
 );
-select(".watch").addEventListener("click", () => play(0));
+showPoster();
+poster.addEventListener("click", play);
+videos.forEach((film) =>
+  film.addEventListener("ended", () => {
+    if (film === current) showPoster();
+  }),
+);
+episodes.forEach((button, i) =>
+  button.addEventListener("click", () => {
+    showFilm(i);
+    play();
+  }),
+);
+select(".watch").addEventListener("click", (event) => {
+  event.preventDefault();
+  play();
+});
 
 const platforms = {
   codex: {
@@ -69,13 +117,14 @@ const platforms = {
   },
 };
 const appButtons = all(".platform button");
-const peerNames = new Intl.ListFormat("en-GB");
 const status = select("#status");
+function discussionPrompt(id) {
+  const peer = id === "claude" ? platforms.codex : platforms.claude;
+  return `${platforms[id].prefix} A $50 payment webhook can arrive twice at the same time. Discuss with ${peer.name} how to credit it once in SQLite. Show me the race and the SQL fix.`;
+}
+select("#prompt").textContent = discussionPrompt("codex");
 function chooseApp(id) {
-  const { name, prefix, commands } = platforms[id];
-  const peers = Object.values(platforms)
-    .filter((app) => app.name !== name)
-    .map((app) => app.name);
+  const { name, commands } = platforms[id];
   for (const button of appButtons)
     button.setAttribute("aria-pressed", button.dataset.app === id);
   select("#host").textContent = name;
@@ -84,8 +133,7 @@ function chooseApp(id) {
   const copy = select('[data-copy="commands"]');
   if (id === "grok") copy.setAttribute("aria-describedby", "grok-trust");
   else copy.removeAttribute("aria-describedby");
-  select("#prompt").textContent =
-    `${prefix} Ask ${peerNames.format(peers)} to review a boarding rule. We have ten seats and groups of six, five and five in line. Keep each group together. Who should board and why?`;
+  select("#prompt").textContent = discussionPrompt(id);
   status.textContent = `Showing instructions for ${name}.`;
   enter("#commands");
   enter("#prompt");

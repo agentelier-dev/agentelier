@@ -8,7 +8,7 @@
     <title>Agentelier — Codex, Claude Code, Antigravity and Grok Build</title>
     <meta
       name="description"
-      content="Delegate work, compare tested patches and hand off sessions between Codex, Claude Code, Antigravity and Grok Build (formerly Cursor). Open source for macOS."
+      content="Use your coding subscriptions together. Coordinate fixes and hand off sessions in Codex, Claude Code, Antigravity and Grok Build with their native apps and CLIs."
     />
     <meta name="theme-color" content="#fbfaf5" />
     <link rel="canonical" href="https://agentelier.dev/" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Agentelier — Your agents, in concert." />
     <meta
       property="og:description"
-      content="Get Codex, Claude Code, Antigravity and Grok Build working together inside the coding app you already use."
+      content="Use your coding subscriptions together. Stay in Codex while Claude Code fixes the bug and Antigravity writes the test."
     />
     <meta property="og:url" content="https://agentelier.dev/" />
     <meta
@@ -49,7 +49,7 @@
         <a href="#films">How it works</a><a href="#install">Install</a
         ><a
           class="docs"
-          href="https://github.com/agentelier-dev/agentelier#readme"
+          href="https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md"
           >Docs
           <svg
             aria-hidden="true"
@@ -83,9 +83,9 @@
         <div class="intro">
           <h1 id="headline">Your agents,<br /><span>in concert.</span></h1>
           <p>
-            Agentelier connects Codex, Claude Code, Antigravity and Grok Build.
-            Delegate work, review tested patches and hand off sessions right
-            inside your coding app.
+            Use your coding subscriptions together. Stay in Codex while Claude
+            Code fixes a bug and Antigravity writes the test. Each agent runs
+            through its own app or CLI.
           </p>
           <div class="actions">
             <a href="#install" class="primary"
@@ -190,7 +190,8 @@
             <h2 id="demo-heading">How it <span>works.</span></h2>
             <p>
               Start in any of the four apps. Use the <strong>relay</strong>
-              skill to bring in the others.
+              skill to split a fix across agents or pick up a failing test in
+              another app.
             </p>
             <div
               class="playlist"
@@ -202,7 +203,7 @@
                 aria-pressed="true"
                 aria-controls="screen"
               >
-                Delegate &amp; review
+                Coordinate a fix
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
                   <path
                     d="M6 4.65Q6 2 8.25 3.32l12.18 7.35q2.2 1.33 0 2.66L8.25 20.68Q6 22 6 19.35Z"
@@ -226,7 +227,7 @@
           <figure>
             <div id="screen">
               <video
-                aria-label="Delegate and review"
+                aria-label="Coordinate a fix for a duplicate payment"
                 controls
                 playsinline
                 preload="none"
@@ -243,7 +244,7 @@
                 />
               </video>
               <video
-                aria-label="Hand over a session"
+                aria-label="Hand over a failing invoice date test to Claude Code"
                 hidden
                 controls
                 playsinline
@@ -260,11 +261,29 @@
                   label="English"
                 />
               </video>
+              <button id="play-film" type="button" hidden>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M6 4.65Q6 2 8.25 3.32l12.18 7.35q2.2 1.33 0 2.66L8.25 20.68Q6 22 6 19.35Z"
+                  />
+                </svg>
+              </button>
             </div>
             <figcaption>
-              <span>Illustrated demo from the Moon Ferry tests</span
-              ><span>00:30</span>
+              <a
+                href="https://github.com/agentelier-dev/agentelier/tree/main/examples#payments"
+                >Try the webhook example</a
+              >
+              <a
+                href="https://github.com/agentelier-dev/agentelier/tree/main/examples#invoices"
+                hidden
+                >Try the invoice example</a
+              >
+              <span>Illustrated · 0:30</span>
             </figcaption>
+            <p id="film-error" role="status" hidden>
+              Playback failed. <a>Open the MP4 directly</a>
+            </p>
           </figure>
         </div>
       </section>
@@ -277,12 +296,12 @@
             your agents’ signed-in CLIs.
           </p>
           <p>
-            No extra desktop app. You keep your accounts, approval prompts and
-            provider costs.
+            No extra desktop app to install. Your current app keeps its approval
+            prompts. Each provider applies its own usage limits and billing.
           </p>
           <a
             class="more"
-            href="https://github.com/agentelier-dev/agentelier#install"
+            href="https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#install"
             >Read the setup guide
             <svg
               aria-hidden="true"
@@ -394,12 +413,7 @@ codex plugin add agentelier@agentelier</code></pre>
                 ><span>Copy</span>
               </button>
             </div>
-            <p id="prompt">
-              $agentelier:relay Ask Claude Code, Antigravity and Grok Build to
-              review a boarding rule. We have ten seats and groups of six, five
-              and five in line. Keep each group together. Who should board and
-              why?
-            </p>
+            <p id="prompt"></p>
           </div>
           <p class="sr" role="status" id="status"></p>
         </div>
@@ -407,12 +421,26 @@ codex plugin add agentelier@agentelier</code></pre>
       <section class="details wrap" aria-label="Working with Relay">
         <h2>Inside the <span>workshop.</span></h2>
         <details>
+          <summary>Can I use the subscriptions I already pay for?</summary>
+          <p>
+            Yes. Sign in to each agent’s own CLI with an account that includes
+            coding access. Relay calls those tools from your current chat. Each
+            agent uses its own account and limits. You don’t need a separate app
+            to manage them.
+          </p>
+        </details>
+        <details>
           <summary>Can I give two agents the same task?</summary>
           <p>
             Yes. Tell Relay which agents to use, what to change and which tests
             to run. Each gets a new Git worktree from the same commit. Relay
             reruns the tests and returns both patches and logs to your chat. You
-            choose what to merge.
+            choose what to merge. Workers can edit without asking about each
+            change. Relay runs your test commands
+            <a
+              href="https://github.com/agentelier-dev/agentelier/blob/main/SECURITY.md#before-delegating"
+              >locally on your Mac</a
+            >.
           </p>
         </details>
         <details>

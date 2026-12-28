@@ -1,34 +1,36 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:03.200
-In Codex, give two agents the same task.
+A $50 payment arrives twice.
+The account gets $100.
 
-00:00:03.400 --> 00:00:06.900
-Use $agentelier:relay. Ask Claude Code and
-Antigravity to work in separate Git worktrees.
+00:00:03.340 --> 00:00:06.150
+In Codex, use Relay to ask Claude Code
+and Antigravity to agree on a fix.
 
-00:00:06.950 --> 00:00:10.650
-Specify the test command. Ask Codex to
-review the patches and leave them unmerged.
+00:00:06.200 --> 00:00:09.100
+Give Claude the handler and Antigravity
+the test in separate worktrees.
 
-00:00:10.900 --> 00:00:14.000
-Each agent works on a separate branch
-from the same starting commit.
+00:00:09.250 --> 00:00:12.180
+Claude spots a race. Both deliveries
+can pass the same check.
 
-00:00:14.050 --> 00:00:17.000
-Both agents edit ferry.py and run the tests.
+00:00:12.250 --> 00:00:14.930
+All three agree to record a unique event ID
+and credit the account in one transaction.
 
-00:00:17.240 --> 00:00:20.350
-Relay independently reruns the same
-test suite in each worktree.
+00:00:15.100 --> 00:00:17.500
+Claude’s fix passes the existing tests.
 
-00:00:20.380 --> 00:00:23.050
-All three tests pass in both worktrees.
+00:00:17.550 --> 00:00:20.150
+Antigravity’s concurrent test fails
+on the original code.
 
-00:00:23.360 --> 00:00:26.150
-Codex reviews both patches and reports back
-in the original conversation.
+00:00:20.230 --> 00:00:24.920
+Codex reviews both patches together.
+A duplicate ID skips the credit.
 
-00:00:26.240 --> 00:00:29.900
-Both solutions fill all ten seats.
-You decide which patch to merge.
+00:00:25.050 --> 00:00:29.950
+All three tests pass. A retry leaves $50.
+Two different payments add up to $100.
