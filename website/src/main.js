@@ -26,6 +26,7 @@ if (!reduced.matches) {
 }
 const videos = all("#screen video");
 const episodes = all("[data-film]");
+const requests = all(".requests p");
 const examples = all("#films figcaption a");
 const poster = select("#play-film");
 const filmError = select("#film-error");
@@ -37,6 +38,7 @@ function showFilm(index) {
     button.setAttribute("aria-pressed", i === index);
     if (i !== index) videos[i].pause();
     videos[i].hidden = i !== index;
+    requests[i].setAttribute("aria-hidden", i !== index);
     examples[i].hidden = i !== index;
   });
 }
@@ -119,8 +121,8 @@ const platforms = {
 const appButtons = all(".platform button");
 const status = select("#status");
 function discussionPrompt(id) {
-  const peer = id === "claude" ? platforms.codex : platforms.claude;
-  return `${platforms[id].prefix} A $50 payment webhook can arrive twice at the same time. Discuss with ${peer.name} how to credit it once in SQLite. Show me the race and the SQL fix.`;
+  const peer = id === "claude" ? "Codex" : "Claude Opus 5.6";
+  return `${platforms[id].prefix} I want a 10-second Undo Send button in our email app. Discuss the implementation with ${peer}. What if I close the tab or refresh? Go back and forth until you agree on a plan. No code yet.`;
 }
 select("#prompt").textContent = discussionPrompt("codex");
 function chooseApp(id) {

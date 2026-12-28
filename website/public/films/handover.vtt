@@ -1,37 +1,33 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:03.190
-An invoice due May 1 shows April 30
-in Los Angeles.
+Codex has one test left to fix.
+The worker misses the deadline.
 
 00:00:03.350 --> 00:00:06.180
-In Codex, ask Relay to hand
-this checkout to Claude Code.
+“Damn, I’m almost out of Codex usage.”
 
 00:00:06.240 --> 00:00:09.100
-Link the original chat and highlight
-the failing invoice test.
+“Hand this task over to Claude Code.”
 
 00:00:09.230 --> 00:00:12.100
-The brief includes the requirement
-and the failed assertion.
+Relay includes the ten-second rule
+and the failing test in a short brief.
 
 00:00:12.130 --> 00:00:14.940
 Claude gets the same checkout
-and a link to the Codex session.
+and a link to the original Codex chat.
 
 00:00:15.050 --> 00:00:17.200
-A new Claude Code chat opens
-with the failing test.
+Claude Code opens a new Relay chat.
 
 00:00:17.280 --> 00:00:20.100
-Ask Claude to fix the formatter
-and test both time zones.
+“Fix it and rerun the tests.”
 
 00:00:20.250 --> 00:00:24.900
-The API sends a date without a time.
-Claude formats that date in UTC.
+Claude changes the comparison to include
+the exact deadline in outbox.py.
 
 00:00:25.100 --> 00:00:29.900
-Los Angeles and UTC now both show May 1.
-The original assertion passes in both.
+All three tests pass in Claude Code,
+including the one that failed in Codex.

@@ -295,6 +295,17 @@ h2 {
 .episodes h2 span {
   color: #ff6444;
 }
+.requests {
+  display: grid;
+}
+.requests p {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin-bottom: 0;
+}
+.requests [aria-hidden="true"] {
+  visibility: hidden;
+}
 .episodes p,
 .instructions p {
   margin-block: 1.25em;

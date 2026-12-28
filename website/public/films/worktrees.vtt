@@ -1,36 +1,34 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:03.200
-A $50 payment arrives twice.
-The account gets $100.
+Give people ten seconds to undo an email.
 
 00:00:03.340 --> 00:00:06.150
-In Codex, use Relay to ask Claude Code
-and Antigravity to agree on a fix.
+In Codex, ask Claude Opus 5.6 to
+discuss the implementation.
 
 00:00:06.200 --> 00:00:09.100
-Give Claude the handler and Antigravity
-the test in separate worktrees.
+Go back and forth until both agree
+on a plan. No code yet.
 
-00:00:09.250 --> 00:00:12.180
-Claude spots a race. Both deliveries
-can pass the same check.
+00:00:09.250 --> 00:00:11.120
+Codex proposes a browser timer.
 
-00:00:12.250 --> 00:00:14.930
-All three agree to record a unique event ID
-and credit the account in one transaction.
+00:00:11.150 --> 00:00:14.930
+Claude points out that closing the tab
+kills the timer. Queue it on the server.
 
-00:00:15.100 --> 00:00:17.500
-Claude’s fix passes the existing tests.
+00:00:15.100 --> 00:00:16.950
+Codex asks what happens on refresh.
 
-00:00:17.550 --> 00:00:20.150
-Antigravity’s concurrent test fails
-on the original code.
+00:00:17.000 --> 00:00:20.150
+Claude keeps the original deadline.
+After four seconds, six remain.
 
 00:00:20.230 --> 00:00:24.920
-Codex reviews both patches together.
-A duplicate ID skips the credit.
+Before ten seconds the user can cancel.
+At ten seconds the worker takes over.
 
 00:00:25.050 --> 00:00:29.950
-All three tests pass. A retry leaves $50.
-Two different payments add up to $100.
+Both agree. Save the email right away,
+keep the deadline and claim it only once.
