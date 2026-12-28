@@ -48,7 +48,11 @@ def grok_command(commands: list[str] | None = None) -> list[str]:
 def grok_result(stdout: bytes) -> dict:
     """Grok emits one pretty-printed JSON document, including on schema failure."""
     result = json.loads(stdout)
-    if result["stopReason"] != "end_turn" or result.get("structuredOutputError"):
+    if (
+        result["stopReason"] != "end_turn"
+        or result.get("is_error")
+        or result.get("structuredOutputError")
+    ):
         raise ProviderError("grok returned an incomplete turn")
     return result
 

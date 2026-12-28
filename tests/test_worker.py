@@ -41,7 +41,8 @@ AGY = {"conversation_id": SESSION, "status": "SUCCESS", "response": REPLY}
 GROK = {
     "sessionId": SESSION,
     "stopReason": "end_turn",
-    "text": REPLY,
+    "text": "Progress before a tool call.\n" + REPLY,
+    "structuredOutput": {"report": REPLY},
     "thought": "private",
 }
 SPAWN = asyncio.create_subprocess_exec
@@ -90,7 +91,13 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                     agent, self.repo, PROMPT, logs, self.tests
                 )
                 self.assertEqual(result, (SESSION, REPLY))
-                self.assertEqual((logs / "worker.jsonl").read_text(), output + "\n")
+                saved = (logs / "worker.jsonl").read_text()
+                if agent == "grok":
+                    self.assertEqual(
+                        json.loads(saved), {"sessionId": SESSION, "report": REPLY}
+                    )
+                else:
+                    self.assertEqual(saved, output + "\n")
                 stdin = (logs / "worker.stderr.log").read_text()
                 if agent == "agy":
                     stdin = json.loads(stdin)["message"]["content"]
@@ -109,10 +116,15 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                             "--ephemeral",
                             "--no-session-persistence",
                             "--output-schema",
-                            "--json-schema",
                         }
                     )
                 )
+                if agent == "grok":
+                    schema = json.loads(args[args.index("--json-schema") + 1])
+                    self.assertEqual(schema["required"], ["report"])
+                    self.assertFalse(schema["additionalProperties"])
+                else:
+                    self.assertNotIn("--json-schema", args)
             if agent == "codex":
                 self.assertIn("workspace-write", work)
                 self.assertIn("read-only", seed)
@@ -175,9 +187,6 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
             ("codex", CODEX[:2] + CODEX[-1:]),
             ("claude", [{**CLAUDE, "is_error": True}]),
             ("claude", [{**CLAUDE, "session_id": "invalid"}]),
-            ("grok", [{**GROK, "stopReason": "cancelled"}]),
-            ("grok", [{**GROK, "text": ""}]),
-            ("grok", [{**GROK, "sessionId": "invalid"}]),
             (
                 "agy",
                 [{"event": "result", "result": {**AGY, "finished_reason": "timeout"}}],
@@ -190,6 +199,39 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertRaises((worker.ProviderError, ValueError)),
             ):
                 worker._result(agent, self.logs)
+
+    async def test_grok_failure_never_persists_or_returns_the_raw_stream(self):
+        for i, change in enumerate(
+            (
+                {"stopReason": "cancelled"},
+                {"is_error": True},
+                {"structuredOutput": {"report": ""}},
+                {"structuredOutput": {"report": ["private"]}},
+                {"structuredOutput": {}},
+                {"sessionId": "invalid"},
+                {"sessionId": 123},
+            )
+        ):
+
+            async def substitute(*args, **kwargs):
+                return await SPAWN(
+                    sys.executable,
+                    "-c",
+                    "import sys; print(sys.argv[1])",
+                    json.dumps({**GROK, **change}),
+                    **kwargs,
+                )
+
+            folder = self.logs / str(i)
+            with (
+                self.subTest(change=change),
+                patch("worker.asyncio.create_subprocess_exec", side_effect=substitute),
+            ):
+                with self.assertRaises(worker.ProviderError):
+                    await worker.run_agent(
+                        "grok", self.repo, PROMPT, folder, self.tests
+                    )
+                self.assertEqual((folder / "worker.jsonl").read_bytes(), b"")
 
     async def test_no_nested_or_unknown_provider_launch(self):
         with patch("worker.asyncio.create_subprocess_exec") as spawn:

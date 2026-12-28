@@ -14,6 +14,17 @@ from providers import ProviderError, grok_command, grok_result
 
 WORK_SECONDS = 1200
 HANDOVER_SECONDS = 150
+GROK_REPORT = {
+    "type": "object",
+    "properties": {
+        "report": {
+            "type": "string",
+            "description": "Final user-visible answer with changes, test results and outstanding issues.",
+        }
+    },
+    "required": ["report"],
+    "additionalProperties": False,
+}
 
 
 def stop_group(pid):
@@ -44,14 +55,15 @@ def _launch(agent, prompt, tests, handover, timeout):
             command.extend(["--disable", "shell_tool"])
         return [*command, "--json", "-"], prompt
 
-    # Only grant exact test rules representable without shell or permission syntax.
+    # Native providers normalize shell commands. Only pass simple literal test arguments.
     commands = [
         " ".join(argv)
         for argv in tests
         if argv and all(re.fullmatch(r"[a-zA-Z0-9._:/@+-]+", arg) for arg in argv)
     ]
     if agent == "grok":
-        return [*grok_command(None if handover else commands), "-p"], prompt
+        args = grok_command(None if handover else commands)
+        return [*args, "--json-schema", json.dumps(GROK_REPORT), "-p"], prompt
     if agent == "claude":
         command = [
             "claude",
@@ -114,25 +126,21 @@ def _launch(agent, prompt, tests, handover, timeout):
 
 def _result(agent, log):
     session = answer = final = None
-    if agent == "grok":
-        final = grok_result(log.read_bytes())
-        session, answer = final["sessionId"], final["text"]
-    else:
-        with log.open("rb") as stream:
-            for line in stream:
-                if not line.strip():
-                    continue
-                final = json.loads(line)
-                if agent == "codex":
-                    if final["type"] == "thread.started":
-                        session = final["thread_id"]
-                    elif final["type"] == "item.completed":
-                        item = final["item"]
-                        if (
-                            item["type"] == "agent_message"
-                            and item.get("phase") == "final_answer"
-                        ):
-                            answer = item["text"]
+    with log.open("rb") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            final = json.loads(line)
+            if agent == "codex":
+                if final["type"] == "thread.started":
+                    session = final["thread_id"]
+                elif final["type"] == "item.completed":
+                    item = final["item"]
+                    if (
+                        item["type"] == "agent_message"
+                        and item.get("phase") == "final_answer"
+                    ):
+                        answer = item["text"]
 
     if final and agent == "claude" and final["type"] == "result":
         if final["subtype"] == "success" and final["is_error"] is False:
@@ -180,15 +188,31 @@ async def run_agent(
                 cwd=repo,
                 env={**os.environ, "AGENT_RELAY_CHILD": "1"},
                 stdin=asyncio.subprocess.PIPE,
-                stdout=output,
+                # Grok's raw JSON includes private reasoning and an aggregate text stream.
+                stdout=asyncio.subprocess.PIPE if agent == "grok" else output,
                 stderr=errors,
                 start_new_session=True,
             )
             try:
-                await asyncio.wait_for(child.communicate(data.encode()), timeout)
+                stdout, _ = await asyncio.wait_for(
+                    child.communicate(data.encode()), timeout
+                )
             finally:
                 stop_group(child.pid)
                 await child.wait()
+            if agent == "grok" and child.returncode == 0:
+                result = grok_result(stdout)
+                report = result["structuredOutput"]["report"]
+                if not isinstance(report, str) or not report.strip():
+                    raise ProviderError("grok returned no final report")
+                if not isinstance(result["sessionId"], str):
+                    raise ProviderError("grok returned no session ID")
+                record = {
+                    "sessionId": str(UUID(result["sessionId"])),
+                    "report": report,
+                }
+                output.write((json.dumps(record, ensure_ascii=False) + "\n").encode())
+                return record["sessionId"], report
         if child.returncode:
             raise ProviderError(
                 f"{agent} exited with code {child.returncode}. Check its private logs."

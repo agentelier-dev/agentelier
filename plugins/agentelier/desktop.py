@@ -15,7 +15,7 @@ from agy_desktop import open_agy, state_root
 from grok_desktop import open_grok
 from history import export_history, grok_is_desktop
 from jobs import progress, read_json, write_json
-from packets import publish
+from packets import EXCERPT_CHARS, publish
 from session_titles import set_title, show_codex
 from worker import run_agent, stop_group
 from workspace import git, review, revision
@@ -151,14 +151,17 @@ async def show_worker(folder, report, *, retry_confirmed=False):
             tests=report["tests"],
             patch=report["patch"],
         )
-        publish(
-            folder,
-            context,
-            messages,
-            [dict(role="assistant", number=-1)]
-            if any(m["role"] == "assistant" for m in messages)
-            else [],
-        )
+        highlights = []
+        if agent == "grok":
+            # The native replay contains JSON envelopes. Show the final report as text.
+            summary = report["summary"]
+            excerpt = summary[:EXCERPT_CHARS]
+            context["summary"] += "\n" + excerpt
+            if len(excerpt) < len(summary):
+                context["summary"] += "…"
+        elif any(m["role"] == "assistant" for m in messages):
+            highlights = [dict(role="assistant", number=-1)]
+        publish(folder, context, messages, highlights)
         if agent == "grok":
             return await open_grok(folder.name, title=report.get("title"))
         result = await agy_session(

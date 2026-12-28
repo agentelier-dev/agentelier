@@ -373,7 +373,9 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
         session = str(uuid4())
         folder = desktop.state_root() / uuid4().hex
         folder.mkdir(mode=0o700)
-        self.history.return_value.append(dict(role="assistant", text="Edited files"))
+        self.history.return_value.append(
+            dict(role="assistant", text='{"report":"Edited files"}')
+        )
         report = dict(
             agent="grok",
             title="Relay · Ferry · AGY → Grok Build · Worker",
@@ -393,7 +395,11 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
         brief = read_json(folder / "brief.json")
         self.assertEqual(brief["original"]["resume"], f"grok --resume {session}")
         self.assertEqual(brief["workspace"], str(self.repo))
-        self.assertEqual([m["text"] for m in brief["highlights"]], ["Edited files"])
+        self.assertEqual(brief["highlights"], [])
+        self.assertEqual(
+            brief["summary"], "Worker finished. Test exit codes: [1]\nEdited files"
+        )
+        self.assertEqual(read_json(folder / "history.json"), self.history.return_value)
         self.assertEqual(read_json(folder / "context.json")["tests"], report["tests"])
         for call in (self.seed, self.name, self.open, self.agy):
             call.assert_not_awaited()
