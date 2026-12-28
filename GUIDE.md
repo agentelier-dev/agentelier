@@ -58,7 +58,7 @@ We tested Grok Build Desktop 3.36.4 and Grok CLI 1.0.116 on macOS. Forcing `--sa
 
 Open a **fresh local chat** and ask for Relay in plain language. To select the skill directly, use `$agentelier:relay` in Codex, `/agentelier:relay` in Claude Code, or ask for Agentelier’s `relay` skill in AGY or Grok Build.
 
-Try the [two coding examples](examples) in a fresh clone.
+[Discuss Undo Send with Claude](examples#discussion) or [hand over the unfinished feature](examples#handover).
 
 ## What happens during a run
 
@@ -72,7 +72,7 @@ Try the [two coding examples](examples) in a fresh clone.
 
 ## Desktop sessions and handovers
 
-Search for a title like **Relay · Invoices · Codex → Claude · Handover**. Give a short project label to make it easy to find. Look under **Relay** in Codex, **Recents** in Claude or the sidecar’s project in Antigravity.
+Search for a title like **Relay · Undo Send · Codex → Claude · Handover**. Give a short project label to make it easy to find. Look under **Relay** in Codex, **Recents** in Claude or the sidecar’s project in Antigravity.
 
 | Request | What to expect |
 | --- | --- |

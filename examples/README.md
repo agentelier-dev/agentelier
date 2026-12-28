@@ -1,41 +1,32 @@
-# Try the films in a real checkout
+# Undo Send
 
-[Install Relay](../GUIDE.md#install), then open a fresh clone in Codex. Both bugs are intentional. The examples use local data and standard libraries. Review the [test permissions](../SECURITY.md#before-delegating) first.
+[Install Relay](../GUIDE.md#install) in Codex and Claude Code on the same Mac. The first example needs no code. For the second, we’ve left a failing test in a small SQLite outbox. It never sends real email.
+
+## Discussion
+
+Start a fresh local Codex chat. The film uses Claude Code with Opus 5.6 selected. Relay uses the model configured in Claude Code.
+
+> Use Relay to discuss a 10-second Undo Send button with Claude. We have a browser, a SQLite backend and a background worker. My first idea is a browser timer. What happens if I close the tab or reload? Go back and forth until you agree on the implementation and tests. No code yet.
+
+In our run, Claude pointed out that closing the tab kills the timer. Codex asked what happens if you refresh four seconds in. They agreed to store the deadline on the server. After a refresh, you still have six seconds to cancel.
+
+## Handover
+
+Open a fresh clone in Codex with Python 3.11 or newer.
 
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git
 cd agentelier
 ```
 
-## Payments
+> Run `python3 -m unittest discover -s examples -v`. The worker should be able to claim the message exactly 10 seconds after Send. Show me what fails. Leave the code alone for now.
 
-Run this from the repository root with Python 3.11 or newer.
+With one test still failing, ask Codex to switch apps while you have enough usage left to send the request.
 
-```sh
-python3 -m unittest discover -s examples -v
-```
+> Damn, I’m almost out of Codex usage. Use Relay to hand this task over to Claude Code.
 
-The same $50 payment arrives twice. The account ends up with $100. Two different $50 payments should still add up to $100.
+Look for a new **Relay** chat in Claude Code. The brief links back to your Codex conversation. Continue there.
 
-> Use Relay to discuss `examples/payments.py` with Claude and Antigravity. How can we stop simultaneous retries of the same event from crediting the account twice? Agree on a fix. In separate worktrees, have Claude fix the handler and Antigravity add a concurrent test. Run `python3 -m unittest discover -s examples -v` in each. Review the patches, try both together in a scratch checkout and show me the result. Leave my branch untouched.
+> Fix the deadline bug and run the tests again.
 
-The test-only branch should still fail. With both patches together, one event should credit $50 even when delivered concurrently.
-
-## Invoices
-
-Run the same [invoice test](invoice.mjs) in two time zones with Node.js 24.
-
-```sh
-TZ=UTC node --test examples/invoice.mjs
-TZ=America/Los_Angeles node --test examples/invoice.mjs
-```
-
-Start in Codex.
-
-> Run `node --test examples/invoice.mjs` in UTC and America/Los_Angeles. The due date is May 1 everywhere. Use Relay to hand this checkout to Claude Code under the name Invoices. Link this chat, highlight the failure and leave the fix to Claude.
-
-In the new Claude Code chat, continue with this request.
-
-> Fix the date formatter. Keep the API value and test unchanged. Rerun the test in both time zones and show me the diff.
-
-Both runs should pass with the original May 1 assertion.
+All three tests should pass. The sender can cancel before the deadline. At the deadline the worker can claim the message once.

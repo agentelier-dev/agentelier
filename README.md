@@ -1,25 +1,23 @@
 # Agentelier
 
-Use your coding subscriptions together. Stay in Codex while Claude Code fixes a bug and Antigravity writes the test. The **relay** skill uses each agent’s own app or CLI. No extra desktop app.
+Use your coding subscriptions together on macOS. The **relay** skill connects your agents through their native apps and CLIs. No extra desktop app.
 
 ## Install
 
 [Codex](GUIDE.md#codex) · [Claude Code](GUIDE.md#claude-code) · [Antigravity](GUIDE.md#antigravity) · [Grok Build](GUIDE.md#grok-build)
 
-You’ll need macOS, Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the signed-in CLIs for your agents.
+## Talk through a plan
 
-## Coordinate a fix
+> I want to add Undo Send to our email app. Give people 10 seconds to cancel. Discuss the implementation with Claude Opus 5.6. Go back and forth until you both agree on a plan. No code yet.
 
-> A $50 payment shows up as $100 when the webhook retries. Use Relay to agree on a fix with Claude and Antigravity. Give Claude the handler and Antigravity a test for simultaneous retries in separate worktrees. Run the tests with both patches together and show me the diff before merging.
+[Watch Codex and Claude work it out](https://agentelier.dev/#films)
 
-[Watch the fix](https://agentelier.dev/#films) · [Run the Python example](examples#payments)
+## Running low on usage?
 
-## Hand over a failing test
+> Damn, I’m almost out of Codex usage. Hand this task over to Claude Code.
 
-> Use Relay to hand this checkout to Claude Code. Link this chat and highlight the failing test. The invoice is due May 1, but Los Angeles sees April 30.
+Claude Code opens a new chat in the same checkout with a short brief and a link to the original conversation.
 
-In the new Claude chat, ask “Fix the date and rerun the test in Los Angeles and UTC.”
+[Watch the handover](https://agentelier.dev/?film=handover#films) · [Try both examples](examples)
 
-[Watch the handover](https://agentelier.dev/?film=handover#films) · [Run the JavaScript example](examples#invoices)
-
-[Guide](GUIDE.md) · [Permissions and local test execution](SECURITY.md) · [MIT](LICENSE)
+[Setup guide](GUIDE.md#install) · [Permissions](SECURITY.md) · [MIT](LICENSE)

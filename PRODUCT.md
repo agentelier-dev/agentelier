@@ -24,4 +24,4 @@ Run from the coding app the developer already uses. Agentelier brings a shared r
 
 ## Evidence
 
-The public demos show agents coordinating a webhook fix and handing over a failing invoice date test. The examples directory contains both reproductions. Tests and changes stay available for review. Avoid guarantees about model quality, desktop focus, costs or automatic approval.
+The public demos show Codex and Claude discussing Undo Send, then handing off an unfinished task as usage runs low. The examples directory contains the discussion prompt and a small outbox with a failing deadline test. Tests and changes stay available for review. Avoid guarantees about model quality, desktop focus, costs or automatic approval.
