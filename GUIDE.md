@@ -65,7 +65,7 @@ Open a **fresh local chat**. Ask for Lead or Relay by name in any client, includ
 
 > Use Lead. Search got slower after the last release. Have agents compare two fixes against the current version on the same queries. Report latency and missed results. Leave my branch alone.
 
-Lead keeps your current agent in charge. It uses the host’s available subagents and Relay for other apps. Relay chooses a provider. Exact model selection and persistent goals depend on the client. Say “investigate and report only” to keep the team read-only.
+Lead uses the current chat’s model for workers and reviewers unless you ask otherwise. For example, “Have Claude review the fix” changes only the review assignment. Relay connects to the requested app, which controls model selection. Persistent goals depend on the host. Say “investigate and report only” to keep the team read-only.
 
 [Discuss Undo Send with Claude](examples#discussion) or [hand over the unfinished feature](examples#handover).
 
