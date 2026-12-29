@@ -102,7 +102,9 @@ copy.hidden = false;
 copy.addEventListener("click", async () => {
   clearTimeout(reset);
   try {
-    await navigator.clipboard.writeText(prompt.innerText);
+    // WebKit can drop the space before the wrapped URL in innerText.
+    const text = prompt.textContent.trim().replace(/\s+/g, " ");
+    await navigator.clipboard.writeText(text);
     label.textContent = "Copied";
     status.textContent = "Install prompt copied.";
   } catch {
