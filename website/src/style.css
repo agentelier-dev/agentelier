@@ -30,9 +30,7 @@
 body,
 h1,
 h2,
-h3,
 p,
-pre,
 figure {
   margin: 0;
 }
@@ -108,10 +106,8 @@ nav a,
 .primary,
 .watch,
 .more,
-.platform,
-.platform button,
-.copy,
-.snippet-head,
+.copy:not([hidden]),
+.install-prompt,
 figcaption,
 .playlist button,
 summary {
@@ -120,7 +116,6 @@ summary {
 }
 header,
 .foot .wrap,
-.snippet-head,
 figcaption,
 summary {
   justify-content: space-between;
@@ -390,91 +385,71 @@ figcaption a,
   text-underline-offset: 0.2em;
 }
 .install {
-  grid-template-columns: 35% minmax(0, 1fr);
   align-items: start;
 }
-.instructions h2 {
-  margin-bottom: 0.55em;
+.instructions p {
+  margin-bottom: 0;
 }
-.instructions p a,
-.hint a,
+.setup {
+  container-type: inline-size;
+}
 details p a,
 .more {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .more {
-  margin-top: 2em;
+  margin-top: 1em;
   width: fit-content;
+  min-height: 44px;
 }
-.platform {
-  gap: clamp(14px, 2.5vw, 40px);
-  margin-bottom: 20px;
-}
-.platform button {
-  min-width: 44px;
-  gap: 0.45em;
-  font-size: clamp(16px, 1.28vw, 21px);
-  font-weight: 625;
-  min-height: 46px;
-  border-bottom: 3px solid transparent;
-  letter-spacing: -0.015em;
-}
-.platform button[aria-pressed="true"] {
-  border-color: var(--accent);
-}
-.platform img {
-  width: 1.19em;
-}
-.snippet {
-  padding: 18px clamp(19px, 2.1vw, 34px) clamp(24px, 2.2vw, 36px);
+.install-prompt {
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 2.4vw, 40px);
   border-radius: 12px;
   background: var(--ink);
   color: var(--paper);
 }
-h3 {
-  font-size: 1.05em;
-  font-weight: 625;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
+#prompt {
+  max-width: 15em;
+  font-size: clamp(20px, 1.68vw, 28px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
-.snippet-head {
-  gap: 14px;
-  margin-bottom: 12px;
-}
-.copy {
-  gap: 0.45em;
-  font-size: 14px;
-  min-height: 44px;
+#prompt span {
+  display: inline-block;
+  max-width: 100%;
   color: #ff987c;
 }
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font:
-    500 clamp(14px, 1.08vw, 18px)/1.7 ui-monospace,
-    monospace;
-  letter-spacing: -0.025em;
-}
-.example {
-  margin-top: 16px;
-  background: #efece2;
+.copy {
+  justify-content: center;
+  gap: 0.45em;
+  min-width: 154px;
+  min-height: 48px;
+  padding: 0.75em 1.2em;
+  font-weight: 630;
+  border-radius: 100px;
   color: var(--ink);
+  background: var(--paper);
+  white-space: nowrap;
 }
-.example .copy {
-  color: #a72909;
+@container (max-width: 510px) {
+  .install-prompt {
+    flex-direction: column;
+    align-items: start;
+    gap: 20px;
+    padding: 22px;
+  }
+  #prompt {
+    font-size: clamp(16px, 5.7cqi, 21px);
+  }
+  .copy {
+    width: 100%;
+  }
 }
-.example p {
-  font-size: clamp(17px, 1.32vw, 21px);
-  line-height: 1.5;
-}
-.hint {
-  margin: 14px 0;
-  max-width: 68ch;
-}
-.hint code {
-  font-size: 0.95em;
-}
+
 .details {
   padding-block: clamp(64px, 6.5vw, 110px);
 }
@@ -526,7 +501,6 @@ details p {
   nav a:hover,
   .more:hover,
   .watch:hover,
-  .platform button:hover,
   summary:hover {
     color: #bb310e;
   }
@@ -535,6 +509,7 @@ details p {
     color: #ff9d80;
   }
   .github:hover,
+  .copy:hover,
   .primary:hover {
     color: white;
     background: #bf300f;
@@ -542,9 +517,6 @@ details p {
   }
   .primary:hover svg {
     translate: 2px 2px;
-  }
-  .copy:hover {
-    text-decoration: underline;
   }
 }
 @media (max-width: 1050px) {
@@ -562,10 +534,6 @@ details p {
   .install {
     grid-template-columns: 37% minmax(0, 1fr);
     gap: 4%;
-  }
-  .platform {
-    justify-content: space-between;
-    gap: 8px;
   }
 }
 @media (max-width: 800px) {
@@ -601,8 +569,7 @@ details p {
     max-width: 25em;
     margin: 24px auto 28px;
   }
-  .actions,
-  .platform {
+  .actions {
     justify-content: center;
   }
   .orchestra {
@@ -639,7 +606,8 @@ details p {
   .instructions p {
     max-width: 32em;
   }
-  .theatre {
+  .theatre,
+  .install {
     gap: 24px;
   }
   .playlist {
@@ -647,9 +615,6 @@ details p {
   }
   .playlist button {
     padding-block: 16px;
-  }
-  .platform {
-    gap: clamp(12px, 3vw, 24px);
   }
   .foot nav {
     gap: 18px;
@@ -705,29 +670,6 @@ details p {
   .install,
   .details {
     padding-block: 54px;
-  }
-  .install {
-    gap: 33px;
-  }
-  .more {
-    margin-top: 1.5em;
-  }
-  .platform {
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .platform button {
-    flex-direction: column;
-    justify-content: center;
-    min-height: 64px;
-    line-height: 1.25;
-    font-size: clamp(14px, 3.7vw, 17px);
-  }
-  .platform img {
-    width: 24px;
-  }
-  h3 {
-    font-size: 16px;
   }
   .foot .wrap {
     flex-direction: column;

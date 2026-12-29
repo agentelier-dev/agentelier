@@ -17,7 +17,7 @@ pnpm build
 pnpm preview
 ```
 
-Check the page at mobile and desktop widths. Test the install commands, keyboard controls, reduced motion and each video. The deploy script publishes `films.js` and the contents of `dist/`, so rebuild after any changes.
+Check the page at mobile and desktop widths. Verify that **Copy prompt** matches the one-line install prompt in the [README](../README.md), that the URL serves [install.md](public/install.md) and that manual setup opens the guide. Test keyboard controls, reduced motion and each video. The deploy script publishes `films.js` and the contents of `dist/`, so rebuild after any changes.
 
 ### Playback checks
 

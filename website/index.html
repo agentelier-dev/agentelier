@@ -1,5 +1,5 @@
 <!-- ABOUTME: Presents Agentelier and two illustrated walks through a coding task on macOS. -->
-<!-- ABOUTME: Includes provider-specific installation commands and a prompt for the first chat. -->
+<!-- ABOUTME: Offers a single install prompt for all supported coding apps. -->
 <!doctype html>
 <html lang="en">
   <head>
@@ -123,7 +123,7 @@
         />
       </section>
       <nav class="providers wrap" aria-label="Install in your preferred app">
-        <a href="#install" data-app="codex"
+        <a href="#install"
           ><img
             src="./node_modules/@lobehub/icons-static-svg/icons/codex.svg"
             alt=""
@@ -140,7 +140,7 @@
           stroke-width="1.7"
         >
           <path d="m8 6-6 6 6 6m92 0 6-6-6-6M3 12h102" /></svg
-        ><a href="#install" data-app="claude"
+        ><a href="#install"
           ><img
             src="./node_modules/@lobehub/icons-static-svg/icons/claude.svg"
             alt=""
@@ -157,7 +157,7 @@
           stroke-width="1.7"
         >
           <path d="m8 6-6 6 6 6m92 0 6-6-6-6M3 12h102" /></svg
-        ><a href="#install" data-app="antigravity"
+        ><a href="#install"
           ><img
             src="./node_modules/@lobehub/icons-static-svg/icons/antigravity.svg"
             alt=""
@@ -174,7 +174,7 @@
           stroke-width="1.7"
         >
           <path d="m8 6-6 6 6 6m92 0 6-6-6-6M3 12h102" /></svg
-        ><a href="#install" data-app="grok"
+        ><a href="#install"
           ><img
             src="./node_modules/@lobehub/icons-static-svg/icons/grok.svg"
             alt=""
@@ -296,18 +296,37 @@
         <div class="instructions">
           <h2 id="get">Get <span>started.</span></h2>
           <p>
-            Install Agentelier where you chat. It runs locally on macOS with
-            Git, <a href="https://docs.astral.sh/uv/">uv</a>, Python 3.11+ and
-            your agents’ signed-in CLIs.
+            Paste this into your coding app on macOS. When setup finishes, open
+            a fresh chat.
           </p>
-          <p>
-            No extra desktop app to install. Your current app keeps its approval
-            prompts. Each provider applies its own usage limits and billing.
-          </p>
+        </div>
+        <div class="setup">
+          <div class="install-prompt">
+            <p id="prompt">
+              Install this plugin from
+              <span>https://agentelier.dev/install.md</span>
+            </p>
+            <button type="button" class="copy" hidden>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <rect x="8" y="8" width="13" height="13" rx="2.5" />
+                <path
+                  d="M15.5 5.5V5A2 2 0 0 0 13.5 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"
+                />
+              </svg>
+              <span>Copy prompt</span>
+            </button>
+          </div>
+          <p class="sr" role="status" id="status"></p>
           <a
             class="more"
-            href="https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#install"
-            >Read the setup guide
+            href="https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#manual-setup"
+            >Manual setup
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -315,112 +334,9 @@
               stroke="currentColor"
               stroke-width="2.1"
             >
-              <path d="M5 19 19 5M5 5h14v14" /></svg
-          ></a>
-        </div>
-        <div class="setup">
-          <div role="group" aria-label="Installation platform" class="platform">
-            <button data-app="codex" aria-pressed="true">
-              <img
-                src="./node_modules/@lobehub/icons-static-svg/icons/codex.svg"
-                alt=""
-                width="24"
-                height="24"
-              />
-              Codex</button
-            ><button data-app="claude" aria-pressed="false">
-              <img
-                src="./node_modules/@lobehub/icons-static-svg/icons/claude.svg"
-                alt=""
-                width="24"
-                height="24"
-              />
-              Claude Code</button
-            ><button data-app="antigravity" aria-pressed="false">
-              <img
-                src="./node_modules/@lobehub/icons-static-svg/icons/antigravity.svg"
-                alt=""
-                width="24"
-                height="24"
-              />
-              Antigravity</button
-            ><button data-app="grok" aria-pressed="false">
-              <img
-                src="./node_modules/@lobehub/icons-static-svg/icons/grok.svg"
-                alt=""
-                width="24"
-                height="24"
-              />
-              Grok Build
-            </button>
-          </div>
-          <p class="hint" data-for="grok" id="grok-trust" hidden>
-            <a
-              href="https://github.com/agentelier-dev/agentelier/tree/main/plugins/agentelier"
-              >Review the plugin</a
-            >
-            before installing. The Python script sets up Grok Build (formerly
-            Cursor). The last command uses <code>--trust</code> to approve
-            Agentelier for the Grok CLI. Your usual tool approvals still apply.
-          </p>
-          <div class="snippet">
-            <div class="snippet-head">
-              <h3>Run in Terminal</h3>
-              <button
-                class="copy"
-                data-copy="commands"
-                aria-label="Copy commands"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <rect x="8" y="8" width="13" height="13" rx="2.5" />
-                  <path
-                    d="M15.5 5.5V5A2 2 0 0 0 13.5 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"
-                  /></svg
-                ><span>Copy</span>
-              </button>
-            </div>
-            <pre><code id="commands">codex plugin marketplace add agentelier-dev/agentelier
-codex plugin add agentelier@agentelier</code></pre>
-          </div>
-          <p class="hint" data-for="antigravity" hidden>
-            In Antigravity Desktop, open Plugins → Installed → Agentelier. If it
-            shows Disabled, choose Enable and review the single relay_context
-            permission.
-          </p>
-          <p class="hint" data-for="grok" hidden>
-            Reload Grok Build and find Agentelier Grok in Customize. To send
-            work to Grok, sign in separately in Terminal with
-            <code>grok login</code>. Run
-            <code>grok plugin details agentelier</code>
-            to check the installed version.
-          </p>
-          <div class="snippet example">
-            <div class="snippet-head">
-              <h3>Try in a new <span id="host">Codex</span> chat</h3>
-              <button class="copy" data-copy="prompt" aria-label="Copy prompt">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <rect x="8" y="8" width="13" height="13" rx="2.5" />
-                  <path
-                    d="M15.5 5.5V5A2 2 0 0 0 13.5 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"
-                  /></svg
-                ><span>Copy</span>
-              </button>
-            </div>
-            <p id="prompt"></p>
-          </div>
-          <p class="sr" role="status" id="status"></p>
+              <path d="M5 19 19 5M5 5h14v14" />
+            </svg>
+          </a>
         </div>
       </section>
       <section class="details wrap" aria-label="Working with Relay">

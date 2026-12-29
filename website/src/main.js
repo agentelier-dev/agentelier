@@ -1,4 +1,4 @@
-// ABOUTME: Connects video playback and installation choices to the landing page controls.
+// ABOUTME: Connects video playback and prompt copying to the landing page controls.
 // ABOUTME: Uses Motion for short transitions while respecting reduced motion preferences.
 import { animate, inView } from "motion";
 
@@ -93,78 +93,29 @@ select(".watch").addEventListener("click", (event) => {
   play();
 });
 
-const platforms = {
-  codex: {
-    name: "Codex",
-    prefix: "$agentelier:relay",
-    commands: select("#commands").textContent,
-  },
-  claude: {
-    name: "Claude Code",
-    prefix: "/agentelier:relay",
-    commands:
-      "claude plugin marketplace add agentelier-dev/agentelier\nclaude plugin install agentelier@agentelier",
-  },
-  antigravity: {
-    name: "Antigravity",
-    prefix: "Use the relay skill.",
-    commands:
-      "git clone https://github.com/agentelier-dev/agentelier.git\ncd agentelier\npython3 scripts/install_agy.py",
-  },
-  grok: {
-    name: "Grok Build",
-    prefix: "Use the relay skill.",
-    commands:
-      "git clone https://github.com/agentelier-dev/agentelier.git\ncd agentelier\npython3 scripts/install_grok.py\ngrok plugin install 'agentelier-dev/agentelier#plugins/agentelier' --trust",
-  },
-};
-const appButtons = all(".platform button");
+const copy = select(".copy");
+const prompt = select("#prompt");
+const label = copy.querySelector("span");
 const status = select("#status");
-function discussionPrompt(id) {
-  const peer = id === "claude" ? "Codex" : "Claude Opus 5.6";
-  return `${platforms[id].prefix} I want a 10-second Undo Send button in our email app. Discuss the implementation with ${peer}. What if I close the tab or refresh? Go back and forth until you agree on a plan. No code yet.`;
-}
-select("#prompt").textContent = discussionPrompt("codex");
-function chooseApp(id) {
-  const { name, commands } = platforms[id];
-  for (const button of appButtons)
-    button.setAttribute("aria-pressed", button.dataset.app === id);
-  select("#host").textContent = name;
-  select("#commands").textContent = commands;
-  for (const hint of all(".hint")) hint.hidden = hint.dataset.for !== id;
-  const copy = select('[data-copy="commands"]');
-  if (id === "grok") copy.setAttribute("aria-describedby", "grok-trust");
-  else copy.removeAttribute("aria-describedby");
-  select("#prompt").textContent = discussionPrompt(id);
-  status.textContent = `Showing instructions for ${name}.`;
-  enter("#commands");
-  enter("#prompt");
-}
-all("[data-app]").forEach((item) =>
-  item.addEventListener("click", () => chooseApp(item.dataset.app)),
-);
-
-for (const button of all("[data-copy]")) {
-  let reset;
-  button.addEventListener("click", async () => {
-    const block = document.getElementById(button.dataset.copy);
-    const label = button.querySelector("span");
-    clearTimeout(reset);
-    try {
-      await navigator.clipboard.writeText(block.textContent);
-      label.textContent = "Copied";
-      status.textContent = "Copied " + button.dataset.copy + " to clipboard.";
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(block);
-      const selection = getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      label.textContent = "Press ⌘C";
-      status.textContent = "Text selected. Copy it with Command C.";
-    }
-    reset = setTimeout(() => {
-      label.textContent = "Copy";
-    }, 2300);
-  });
-}
+let reset;
+copy.hidden = false;
+copy.addEventListener("click", async () => {
+  clearTimeout(reset);
+  try {
+    await navigator.clipboard.writeText(prompt.innerText);
+    label.textContent = "Copied";
+    status.textContent = "Install prompt copied.";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    label.textContent = "Text selected";
+    status.textContent = "Copy the selected prompt manually.";
+  }
+  reset = setTimeout(() => {
+    label.textContent = "Copy prompt";
+    status.textContent = "";
+  }, 2300);
+});
