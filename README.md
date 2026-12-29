@@ -1,10 +1,14 @@
 # Agentelier
 
-Use your coding subscriptions together on macOS. The **relay** skill connects your agents through their native apps and CLIs. No extra desktop app.
+Use your coding subscriptions together on macOS. **Lead** coordinates a team. **Relay** connects your agents through their native apps and CLIs. No extra desktop app.
 
 ## Install
 
 [Codex](GUIDE.md#codex) · [Claude Code](GUIDE.md#claude-code) · [Antigravity](GUIDE.md#antigravity) · [Grok Build](GUIDE.md#grok-build)
+
+## Split the work
+
+> Use Lead. Retrying checkout sometimes creates two orders. Have one agent reproduce it and another trace the retry path. Fix it and show me the test that proves we only create one order.
 
 ## Talk through a plan
 

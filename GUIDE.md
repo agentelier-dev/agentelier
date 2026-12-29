@@ -42,9 +42,9 @@ cd agentelier
 python3 scripts/install_grok.py
 ```
 
-Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. The local plugin includes the Relay skill, ten tools and a `preToolUse` hook. If Grok also imports a Claude plugin called Agentelier, choose **Agentelier Grok** (`plugin-agentelier-grok-relay`). An organization policy may restrict local plugins.
+Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. The local plugin includes Lead and Relay, ten tools and a `preToolUse` hook. If Grok also imports a Claude plugin called Agentelier, choose **Agentelier Grok** (`plugin-agentelier-grok-relay`). An organization policy may restrict local plugins.
 
-For the terminal, sign in with `grok login`. To start Relay from a Grok CLI chat, [review the plugin](plugins/agentelier) and install it. The CLI requires `--trust` for this plugin's MCP server and skill. The usual tool approvals remain in place.
+For the terminal, sign in with `grok login`. To start Relay from a Grok CLI chat, [review the plugin](plugins/agentelier) and install it. The CLI requires `--trust` for this plugin's MCP server and skills. The usual tool approvals remain in place.
 
 ```sh
 grok plugin install 'agentelier-dev/agentelier#plugins/agentelier' --trust
@@ -56,7 +56,16 @@ We tested Grok Build Desktop 3.36.4 and Grok CLI 1.0.116 on macOS. Forcing `--sa
 
 ## Try it
 
-Open a **fresh local chat** and ask for Relay in plain language. To select the skill directly, use `$agentelier:relay` in Codex, `/agentelier:relay` in Claude Code, or ask for Agentelier’s `relay` skill in AGY or Grok Build.
+Open a **fresh local chat**. Ask for Lead or Relay by name in any client, including AGY and Grok Build.
+
+| What you want | Codex | Claude Code |
+| --- | --- | --- |
+| Coordinate several agents and check the result | `$agentelier:lead` | `/agentelier:lead` |
+| Discuss, delegate a task or hand over | `$agentelier:relay` | `/agentelier:relay` |
+
+> Use Lead. Search got slower after the last release. Have agents compare two fixes against the current version on the same queries. Report latency and missed results. Leave my branch alone.
+
+Lead keeps your current agent in charge. It uses the host’s available subagents and Relay for other apps. Relay chooses a provider. Exact model selection and persistent goals depend on the client. Say “investigate and report only” to keep the team read-only.
 
 [Discuss Undo Send with Claude](examples#discussion) or [hand over the unfinished feature](examples#handover).
 

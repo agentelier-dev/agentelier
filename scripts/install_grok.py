@@ -1,4 +1,4 @@
-# ABOUTME: Installs the Relay skill, MCP server and handover hook for Grok Build Desktop.
+# ABOUTME: Installs Agentelier skills, MCP server and handover hook for Grok Build Desktop.
 # ABOUTME: Replaces only an unmodified local package previously managed by this installer.
 
 import argparse

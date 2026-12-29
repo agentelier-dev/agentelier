@@ -1,7 +1,7 @@
 {
   "name": "agentelier",
   "displayName": "Agentelier",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "logo": "assets/mark.svg",
   "description": "Coordinate worktrees and transfer work between Antigravity, Codex, Claude Code and Grok Build."
 }

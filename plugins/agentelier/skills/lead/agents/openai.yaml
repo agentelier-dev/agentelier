@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lead"
+  short_description: "Split work across agents and verify the combined result"
+  default_prompt: "Use $agentelier:lead to split this goal among agents, review their evidence and report what works."
