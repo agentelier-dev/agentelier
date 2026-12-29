@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handover"
+  short_description: "Continue this task in another coding app"
+  default_prompt: "Use $agentelier:handover to continue this task in Claude Code with a short brief and a link to this conversation."

@@ -19,7 +19,7 @@
         "defaultPrompt": [
           "Use Relay to discuss this design with Claude and Grok Build.",
           "Use Lead to split this fix across agents and verify the combined result.",
-          "Use Relay to hand this work over to Claude Code."
+          "Use Handover to continue this work in Claude Code."
         ]
       }
     }

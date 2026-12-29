@@ -1,6 +1,6 @@
 # Agentelier
 
-Use your coding subscriptions together on macOS. **Lead** coordinates a team. **Relay** connects your agents through their native apps and CLIs. No extra desktop app.
+Use your coding subscriptions together in their native apps and CLIs on macOS. **Lead** coordinates a team, **Relay** brings in another agent, and **Handover** moves the task to another app.
 
 ## Install
 

@@ -50,4 +50,4 @@ For interaction changes, check mobile and desktop widths, keyboard navigation, r
 
 ## Pull requests
 
-Keep the change focused, explain the behavior it affects and list checks you ran. Include a regression test for behavior changes. Update the [relay skill](plugins/agentelier/skills/relay/SKILL.md) and public docs when changing a tool contract or setup step. Mark any live client checks you could not run.
+Keep the change focused, explain the behavior it affects and list checks you ran. Include a regression test for behavior changes. Update the affected [skills](plugins/agentelier/skills) and public docs when changing a tool contract or setup step. Mark any live client checks you could not run.

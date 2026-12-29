@@ -42,7 +42,7 @@ cd agentelier
 python3 scripts/install_grok.py
 ```
 
-Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. The local plugin includes Lead and Relay, ten tools and a `preToolUse` hook. If Grok also imports a Claude plugin called Agentelier, choose **Agentelier Grok** (`plugin-agentelier-grok-relay`). An organization policy may restrict local plugins.
+Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. The local plugin includes Lead, Relay and Handover, ten tools and a `preToolUse` hook. If Grok also imports a Claude plugin called Agentelier, choose **Agentelier Grok** (`plugin-agentelier-grok-relay`). An organization policy may restrict local plugins.
 
 For the terminal, sign in with `grok login`. To start Relay from a Grok CLI chat, [review the plugin](plugins/agentelier) and install it. The CLI requires `--trust` for this plugin's MCP server and skills. The usual tool approvals remain in place.
 
@@ -56,12 +56,13 @@ We tested Grok Build Desktop 3.36.4 and Grok CLI 1.0.116 on macOS. Forcing `--sa
 
 ## Try it
 
-Open a **fresh local chat**. Ask for Lead or Relay by name in any client, including AGY and Grok Build.
+Open a **fresh local chat**. Ask for Lead, Relay or Handover by name in any client, including AGY and Grok Build.
 
 | What you want | Codex | Claude Code |
 | --- | --- | --- |
 | Coordinate several agents and check the result | `$agentelier:lead` | `/agentelier:lead` |
-| Discuss, delegate a task or hand over | `$agentelier:relay` | `/agentelier:relay` |
+| Discuss a plan or delegate a task | `$agentelier:relay` | `/agentelier:relay` |
+| Continue the task in another app | `$agentelier:handover` | `/agentelier:handover` |
 
 > Use Lead. Search got slower after the last release. Have agents compare two fixes against the current version on the same queries. Report latency and missed results. Leave my branch alone.
 
@@ -98,7 +99,7 @@ Avoid editing the same checkout from both sessions. `open_requested` means the a
 
 ## Run IDs and evidence
 
-Save the run ID. Worktree jobs and handovers survive a chat restart. Discussions and text assignments live in the current MCP process, which holds up to 64 runs. The [relay skill](plugins/agentelier/skills/relay/SKILL.md) documents tool arguments and review steps.
+Save the run ID. Worktree jobs and handovers survive a chat restart. Discussions and text assignments live in the current MCP process, which holds up to 64 runs. [Relay](plugins/agentelier/skills/relay/SKILL.md) covers assignments and review. [Handover](plugins/agentelier/skills/handover/SKILL.md) covers sending and receiving a brief.
 
 <details>
 <summary>Calling the MCP tools directly</summary>

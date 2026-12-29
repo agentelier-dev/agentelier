@@ -1,6 +1,6 @@
 # Undo Send
 
-[Install Relay](../GUIDE.md#install) in Codex and Claude Code on the same Mac. The first example needs no code. For the second, we’ve left a failing test in a small SQLite outbox. It never sends real email.
+[Install Agentelier](../GUIDE.md#install) in Codex and Claude Code on the same Mac. The first example needs no code. For the second, we’ve left a failing test in a small SQLite outbox. It never sends real email.
 
 ## Discussion
 
@@ -23,7 +23,7 @@ cd agentelier
 
 With one test still failing, ask Codex to switch apps while you have enough usage left to send the request.
 
-> Damn, I’m almost out of Codex usage. Use Relay to hand this task over to Claude Code.
+> Damn, I’m almost out of Codex usage. Use Handover to continue this task in Claude Code.
 
 Look for a new **Relay** chat in Claude Code. The brief links back to your Codex conversation. Continue there.
 

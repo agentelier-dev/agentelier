@@ -1,4 +1,4 @@
 interface:
   display_name: "Relay"
-  short_description: "Delegate Git work, review tests and hand over sessions"
+  short_description: "Discuss plans, delegate Git work and review tests"
   default_prompt: "Use $agentelier:relay to agree on a design with another agent."
