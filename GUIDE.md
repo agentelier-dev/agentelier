@@ -2,25 +2,38 @@
 
 ## Install
 
-You need macOS, Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the command-line tools for the agents you want to use (`codex`, `claude`, `agy`, `grok`). Sign in to those tools and make sure your host can find them on `PATH`. For handovers, install and sign in to the destination desktop app too. Use a local session on the Mac. A browser-only ChatGPT chat cannot start local processes.
+Paste this into a local Codex, Claude Code, Antigravity or Grok Build chat on your Mac.
 
-Install Agentelier in each client you’ll use to start work or pick up a handover. If you ran the Agent Relay preview, [remove the preview first](#updating-and-removing).
+```text
+Install this plugin from https://agentelier.dev/install.md
+```
 
-### Codex
+Your agent checks prerequisites, installs the plugin in the current app and verifies the result. To include other apps, add “Set it up in Codex and Claude Code” or name the ones you want. You handle sign-in and approvals.
+
+Open a fresh chat and look for **Lead**, **Relay** and **Handover**. [Try a task](#try-it) or [read the instructions your agent follows](website/public/install.md).
+
+### Manual setup
+
+<details>
+<summary>Show prerequisites and terminal commands by app</summary>
+
+You’ll need macOS, Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the signed-in CLIs you plan to use on your `PATH`. Install the plugin in each app that starts work or receives a handover. For handovers, sign in to the destination desktop app too. If you ran the Agent Relay preview, [remove the preview first](#updating-and-removing).
+
+#### Codex
 
 ```sh
 codex plugin marketplace add agentelier-dev/agentelier
 codex plugin add agentelier@agentelier
 ```
 
-### Claude Code
+#### Claude Code
 
 ```sh
-claude plugin marketplace add agentelier-dev/agentelier
+claude plugin marketplace add https://github.com/agentelier-dev/agentelier.git
 claude plugin install agentelier@agentelier
 ```
 
-### Antigravity
+#### Antigravity
 
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git
@@ -28,13 +41,11 @@ cd agentelier
 python3 scripts/install_agy.py
 ```
 
-The installer validates the package and installs its session hook and desktop sidecar. In **Antigravity Desktop → Plugins → Installed → Agentelier**, check the status. Desktop can show **Disabled** even when the CLI reports `enabled: true`. If so, choose **Enable** and review the single `agentelier_relay/relay_context` grant. It lets the receiving conversation read the handover brief and linked history.
+Check **Antigravity Desktop → Plugins → Installed → Agentelier**. If it shows **Disabled**, choose **Enable** and review the `agentelier_relay/relay_context` permission for reading handover briefs and linked history. The CLI can show `enabled: true` while Desktop is still disabled.
 
-### Grok Build
+#### Grok Build
 
-Use the [Grok Build desktop app](https://cursor.com/download) for local chats and the [Grok CLI](https://github.com/xai-org/grok-build) for background Grok workers and discussion turns. They have separate sign-ins and histories. The Relay provider ID is `grok`. Use the `grok` executable, even if you also have `cursor-agent` or `agent` installed.
-
-For Desktop, run the installer in a clone of this repo. Reuse an existing clone if you installed AGY.
+For [Desktop](https://cursor.com/download), reuse the Agentelier clone if you already have one. Otherwise, run all three commands.
 
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git
@@ -42,17 +53,19 @@ cd agentelier
 python3 scripts/install_grok.py
 ```
 
-Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. The local plugin includes Lead, Relay and Handover, ten tools and a `preToolUse` hook. If Grok also imports a Claude plugin called Agentelier, choose **Agentelier Grok** (`plugin-agentelier-grok-relay`). An organization policy may restrict local plugins.
+Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. Choose **Agentelier Grok** if an imported Claude plugin appears too.
 
-For the terminal, sign in with `grok login`. To start Relay from a Grok CLI chat, [review the plugin](plugins/agentelier) and install it. The CLI requires `--trust` for this plugin's MCP server and skills. The usual tool approvals remain in place.
+For background work, sign in separately to the [Grok CLI](https://github.com/xai-org/grok-build) with `grok login`. Use the `grok` executable. Desktop and CLI have separate histories.
+
+To start Agentelier from a Grok CLI chat, [review the plugin](plugins/agentelier) first. The `--trust` flag approves its local MCP server and skills. Normal tool approvals remain in place.
 
 ```sh
 grok plugin install 'agentelier-dev/agentelier#plugins/agentelier' --trust
 ```
 
-Check the installed version with `grok plugin details agentelier`. In a new local chat, try “Use Relay to ask Grok for an example where a queue’s empty marker could be mistaken for real data.” A reply confirms the CLI can take background work. Grok Build Desktop uses its own sign-in.
+Check with `grok plugin details agentelier`. If your host’s strict sandbox prevents the local server from starting, use the desktop plugin where permitted. Delegated Grok workers still request the strict sandbox.
 
-We tested Grok Build Desktop 3.36.4 and Grok CLI 1.0.116 on macOS. Forcing `--sandbox strict` on the **host** terminal blocked the local MCP server in our test. If the server cannot start under your policy, use the installed desktop plugin as host. Relay still requests the strict sandbox for delegated Grok workers.
+</details>
 
 ## Try it
 

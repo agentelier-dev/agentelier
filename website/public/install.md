@@ -1,0 +1,65 @@
+# Install Agentelier
+
+These instructions are for a coding agent with local shell access on macOS. The official repository is [agentelier-dev/agentelier](https://github.com/agentelier-dev/agentelier). Install the native plugin so the three skills, local MCP server and client hooks work together.
+
+## Choose the target
+
+- If the user asked to install, run the steps yourself. If they only asked about setup, explain it.
+- Use the app running this chat unless the user named other targets. Install only in the requested clients. Ask which one if you cannot identify the host. A browser-only chat needs a local coding session.
+- Check Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the requested client on `PATH`. Grok Build Desktop uses its own installer and can be set up without the Grok CLI. Report missing prerequisites. Keep normal approvals enabled. Leave sign-in and permission prompts to the user.
+- Run the relevant checks below before and after installation. If Agentelier is already enabled with Lead, Relay and Handover, skip installation. Reuse the official marketplace if present. For older versions or the Agent Relay preview, follow [the update steps](https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#updating-and-removing). Preserve other plugins and local edits.
+
+## Codex
+
+Check `codex plugin marketplace list --json`. Run the first command only if the marketplace is missing.
+
+```sh
+codex plugin marketplace add agentelier-dev/agentelier
+codex plugin add agentelier@agentelier
+codex plugin list --marketplace agentelier --json
+```
+
+Verify that `agentelier@agentelier` is installed and enabled.
+
+## Claude Code
+
+Check `claude plugin marketplace list --json`. Run the first command only if the marketplace is missing.
+
+```sh
+claude plugin marketplace add https://github.com/agentelier-dev/agentelier.git
+claude plugin install agentelier@agentelier
+claude plugin details agentelier@agentelier
+```
+
+Verify all three skills and the `relay` server. Check enabled status with `claude plugin list --json`.
+
+## Antigravity or Grok Build Desktop
+
+Check the requested app first. If installation is needed, use a clean checkout of the official repo or clone it once in a new temporary directory outside the user’s project.
+
+```sh
+git clone --depth 1 https://github.com/agentelier-dev/agentelier.git
+cd agentelier
+```
+
+Run only the installer for the requested app, from the checkout root.
+
+- **Antigravity** — Run `python3 scripts/install_agy.py`, then `agy plugin list --json`. Check the three skills and the `relay` server. Desktop can still require **Plugins → Installed → Agentelier → Enable** and approval for `relay_context`.
+- **Grok Build Desktop** — Run `python3 scripts/install_grok.py`. Check for all three skills in `~/.cursor/plugins/local/agentelier-grok/skills/`. After reload, check **Customize → Manage installed plugins → Agentelier Grok**. An imported Claude plugin can appear separately.
+
+## Grok CLI
+
+For a Grok terminal host, check `grok plugin details agentelier`. If missing, have the user [review the plugin](https://github.com/agentelier-dev/agentelier/tree/main/plugins/agentelier) and approve trusting its server and skills before using `--trust`.
+
+```sh
+grok plugin install 'agentelier-dev/agentelier#plugins/agentelier' --trust
+grok plugin details agentelier
+```
+
+Background Grok work needs a separate `grok login`. Installing the CLI plugin is only necessary to start Agentelier from a Grok CLI chat.
+
+## Confirm the result
+
+Report the installed version and enabled status for each requested app. Distinguish files on disk from a loaded plugin. Name any remaining sign-in, approval or reload step. Do not start a paid task or a handover to test installation.
+
+Tell the user to open a fresh local chat and look for **Lead**, **Relay** and **Handover**. To work with another agent, sign in to that agent’s CLI. To receive a handover, install Agentelier and sign in to the destination desktop app too. [Try an example](https://github.com/agentelier-dev/agentelier/tree/main/examples).
