@@ -53,6 +53,7 @@ def install(root: Path, *, uninstall: bool = False):
             *PLUGIN.glob("*.py"),
             PLUGIN / "server.py.lock",
             PLUGIN / "README.md",
+            PLUGIN.parents[1] / "LICENSE",
         ]:
             shutil.copyfile(file, stage / file.name)
         for folder in (".cursor-plugin", "grok", "skills", "assets"):

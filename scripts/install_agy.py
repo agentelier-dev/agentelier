@@ -39,6 +39,7 @@ with TemporaryDirectory() as temp:
         "plugin.json",
     )
     shutil.copytree(plugin, target, ignore=skip)
+    shutil.copyfile(plugin.parents[1] / "LICENSE", target / "LICENSE")
     shutil.copytree(
         plugin / "agy",
         target,

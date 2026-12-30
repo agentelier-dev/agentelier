@@ -9,7 +9,7 @@
   "repository": "https://github.com/agentelier-dev/agentelier",
   "license": "MIT",
   "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
-  "logo": "assets/mark.svg",
+  "logo": "assets/marketplace.svg",
   "keywords": ["coding-agents", "delegation", "git-worktrees", "handover"],
   "hooks": "./grok/hooks.json",
   "mcpServers": {
