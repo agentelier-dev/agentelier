@@ -2,7 +2,6 @@
 # ABOUTME: Keeps project details out of the URL and requires the user to confirm the prompt.
 
 import asyncio
-import os
 import stat
 import sys
 import subprocess
@@ -11,48 +10,8 @@ from urllib.parse import quote
 
 from agy_desktop import packet_dir
 from runtime import require_private
-from launchers import grok, start_app
+from launchers import desktop_environment, grok, start_app
 from jobs import read_json
-
-# Launch the local app with its profile and display, without forwarding the host's
-# shell credentials or VS Code's remote shell routing.
-LAUNCH_VARIABLES = {
-    "HOME",
-    "PATH",
-    "SHELL",
-    "USER",
-    "LOGNAME",
-    "LANG",
-    "LC_ALL",
-    "LC_CTYPE",
-    "TEMP",
-    "TMP",
-    "TMPDIR",
-    "GROK_HOME",
-    "CURSOR_DATA_DIR",
-    "APPDATA",
-    "LOCALAPPDATA",
-    "PROGRAMDATA",
-    "USERPROFILE",
-    "USERNAME",
-    "SYSTEMROOT",
-    "WINDIR",
-    "COMSPEC",
-    "PATHEXT",
-    "PROGRAMFILES",
-    "PROGRAMFILES(X86)",
-    "DISPLAY",
-    "WAYLAND_DISPLAY",
-    "XAUTHORITY",
-    "DBUS_SESSION_BUS_ADDRESS",
-    "XDG_CURRENT_DESKTOP",
-    "XDG_SESSION_TYPE",
-    "XDG_RUNTIME_DIR",
-    "XDG_CACHE_HOME",
-    "XDG_CONFIG_HOME",
-    "XDG_DATA_HOME",
-    "XDG_STATE_HOME",
-}
 
 
 async def open_grok(run_id: str, *, title: str | None = None) -> dict:
@@ -73,7 +32,7 @@ matches this checkout. Report any mismatch or briefly acknowledge the state and 
 step, then wait. No other tools or edits this turn."""
     url = "cursor://anysphere.cursor-deeplink/prompt?text=" + quote(prompt, safe="")
     result = dict(workspace=str(repo), prompt=prompt, suggested_title=title or heading)
-    env = {key: value for key, value in os.environ.items() if key in LAUNCH_VARIABLES}
+    env = desktop_environment()
     # The standalone Agents Window can ignore the requested folder and reuse its last chat.
     for args in grok(repo, url):
         try:

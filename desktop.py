@@ -16,6 +16,7 @@ from agy_desktop import open_agy, state_root
 from grok_desktop import open_grok
 from jobs import progress, read_json, write_json
 from packets import EXCERPT_CHARS, publish
+from process_env import app_environment
 from session_titles import set_title, show_codex
 from worker import run_agent
 from runtime import command, stop_group
@@ -75,6 +76,7 @@ async def reopen(agent, session, repo):
                 await asyncio.to_thread(
                     subprocess.run,
                     command("claude", "--desktop", "--resume", session),
+                    env=app_environment(),
                     cwd=repo,
                     creationflags=subprocess.CREATE_NEW_CONSOLE,
                     timeout=30,
@@ -109,6 +111,7 @@ async def reopen(agent, session, repo):
             try:
                 proc = await asyncio.create_subprocess_exec(
                     *args,
+                    env=app_environment(),
                     cwd=repo,
                     stdin=stream,
                     stdout=stream,

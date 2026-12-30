@@ -8,21 +8,58 @@ import threading
 from pathlib import Path
 
 
-def application(name, *binaries):
-    override = os.environ.get(f"AGENTELIER_{name}_APP")
+def desktop_environment():
+    """Keep local paths and the display without forwarding shell credentials or remote routing."""
+    settings = {
+        "HOME": os.getenv("HOME"),
+        "PATH": os.getenv("PATH"),
+        "SHELL": os.getenv("SHELL"),
+        "USER": os.getenv("USER"),
+        "LOGNAME": os.getenv("LOGNAME"),
+        "LANG": os.getenv("LANG"),
+        "LC_ALL": os.getenv("LC_ALL"),
+        "LC_CTYPE": os.getenv("LC_CTYPE"),
+        "TEMP": os.getenv("TEMP"),
+        "TMP": os.getenv("TMP"),
+        "TMPDIR": os.getenv("TMPDIR"),
+        "GROK_HOME": os.getenv("GROK_HOME"),
+        "CURSOR_DATA_DIR": os.getenv("CURSOR_DATA_DIR"),
+        "APPDATA": os.getenv("APPDATA"),
+        "LOCALAPPDATA": os.getenv("LOCALAPPDATA"),
+        "PROGRAMDATA": os.getenv("PROGRAMDATA"),
+        "USERPROFILE": os.getenv("USERPROFILE"),
+        "USERNAME": os.getenv("USERNAME"),
+        "SYSTEMROOT": os.getenv("SYSTEMROOT"),
+        "WINDIR": os.getenv("WINDIR"),
+        "COMSPEC": os.getenv("COMSPEC"),
+        "PATHEXT": os.getenv("PATHEXT"),
+        "PROGRAMFILES": os.getenv("PROGRAMFILES"),
+        "PROGRAMFILES(X86)": os.getenv("PROGRAMFILES(X86)"),
+        "DISPLAY": os.getenv("DISPLAY"),
+        "WAYLAND_DISPLAY": os.getenv("WAYLAND_DISPLAY"),
+        "XAUTHORITY": os.getenv("XAUTHORITY"),
+        "DBUS_SESSION_BUS_ADDRESS": os.getenv("DBUS_SESSION_BUS_ADDRESS"),
+        "XDG_CURRENT_DESKTOP": os.getenv("XDG_CURRENT_DESKTOP"),
+        "XDG_SESSION_TYPE": os.getenv("XDG_SESSION_TYPE"),
+        "XDG_RUNTIME_DIR": os.getenv("XDG_RUNTIME_DIR"),
+        "XDG_CACHE_HOME": os.getenv("XDG_CACHE_HOME"),
+        "XDG_CONFIG_HOME": os.getenv("XDG_CONFIG_HOME"),
+        "XDG_DATA_HOME": os.getenv("XDG_DATA_HOME"),
+        "XDG_STATE_HOME": os.getenv("XDG_STATE_HOME"),
+    }
+    return {name: value for name, value in settings.items() if value is not None}
+
+
+def application(override, *binaries):
     if override:
         return override
     if sys.platform == "win32":
-        roots = (
-            [Path(os.environ["LOCALAPPDATA"]) / "Programs"]
-            if "LOCALAPPDATA" in os.environ
-            else []
-        )
-        roots.extend(
-            Path(os.environ[k])
-            for k in ("ProgramFiles", "ProgramW6432")
-            if k in os.environ
-        )
+        roots = []
+        if local := os.getenv("LOCALAPPDATA"):
+            roots.append(Path(local) / "Programs")
+        for root in (os.getenv("ProgramFiles"), os.getenv("ProgramW6432")):
+            if root:
+                roots.append(Path(root))
         for binary in binaries:
             for root in roots:
                 path = root / binary / (binary + ".exe")
@@ -61,7 +98,10 @@ def antigravity():
     if sys.platform == "darwin":
         return ["/usr/bin/open", "-g", "-b", "com.google.antigravity"]
     return [
-        application("AGY", "Antigravity" if sys.platform == "win32" else "antigravity")
+        application(
+            os.getenv("AGENTELIER_AGY_APP"),
+            "Antigravity" if sys.platform == "win32" else "antigravity",
+        )
     ]
 
 
@@ -74,9 +114,9 @@ def grok(repo, url):
         link = ["/usr/bin/open", "-a", str(app), url]
     else:
         launcher = (
-            application("GROK", "Grok Build", "Cursor")
+            application(os.getenv("AGENTELIER_GROK_APP"), "Grok Build", "Cursor")
             if sys.platform == "win32"
-            else application("GROK", "grok-build", "cursor")
+            else application(os.getenv("AGENTELIER_GROK_APP"), "grok-build", "cursor")
         )
         link = [launcher, "--open-url", url]
     return [launcher, "--classic", "--new-window", str(repo)], link

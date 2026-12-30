@@ -4,6 +4,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from process_env import app_environment
 from runtime import command
 
 
@@ -11,6 +12,7 @@ from runtime import command
 async def codex_server():
     proc = await asyncio.create_subprocess_exec(
         *command("codex", "app-server", "--stdio"),
+        env=app_environment(),
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
