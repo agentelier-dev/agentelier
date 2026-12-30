@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentelier-lead",
+  "version": "1.0.0",
+  "description": "Split a coding task among native subagents, follow their progress and verify the combined result in one chat. Works solo when delegation is unavailable.",
+  "author": {"name": "Timo Bejan", "url": "https://agentelier.dev"},
+  "homepage": "https://agentelier.dev",
+  "repository": "https://github.com/agentelier-dev/agentelier",
+  "license": "MIT",
+  "keywords": ["delegation", "subagents", "code-review", "testing"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Agentelier Lead",
+        "shortDescription": "Coordinate coding tasks",
+        "longDescription": "Split coding work into independent assignments, track progress and check the combined result against the original goal. Lead uses your app’s own subagents where available and keeps the current model unless you specify another. When delegation is unavailable, it can work through the task with you directly. This standalone skill has no cross-app Relay or Handover.",
+        "developerName": "Timo Bejan",
+        "category": "Developer Tools",
+        "websiteURL": "https://agentelier.dev",
+        "supportURL": "https://github.com/agentelier-dev/agentelier/issues",
+        "privacyPolicyURL": "https://github.com/agentelier-dev/agentelier/blob/main/plugins/agentelier-lead/README.md#privacy-and-support",
+        "termsOfServiceURL": "https://github.com/agentelier-dev/agentelier/blob/main/LICENSE",
+        "composerIcon": "./assets/mark.png",
+        "logo": "./assets/mark.png",
+        "brandColor": "#FA4824",
+        "defaultPrompt": [
+          "Use Lead to reproduce a duplicate order on retry and trace its cause in parallel. Report before editing.",
+          "Use Lead to compare two fixes against the same failing test and recommend one.",
+          "Use Lead to split this change into independent tasks, review the patches and test the combined result."
+        ]
+      }
+    }
+  }
+}

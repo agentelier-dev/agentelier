@@ -1,7 +1,16 @@
 {
   "name": "agentelier",
   "displayName": "Agentelier",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "logo": "assets/mark.svg",
-  "description": "Coordinate worktrees and transfer work between Antigravity, Codex, Claude Code and Grok Build."
+  "description": "Coordinate worktrees and transfer work between Antigravity, Codex, Claude Code and Grok Build.",
+  "author": {
+    "name": "Timo Bejan",
+    "url": "https://agentelier.dev"
+  },
+  "suggestedPrompts": [
+    "Use Lead to reproduce a duplicate order on retry and trace its cause in parallel. No edits yet.",
+    "Use Relay to discuss a 10-second Undo Send feature with Claude Code. What if I close the tab?",
+    "Use Handover to draft a brief for Codex without opening a new chat."
+  ]
 }

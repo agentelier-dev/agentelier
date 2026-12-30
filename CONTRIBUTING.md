@@ -20,9 +20,18 @@ Tests stub the paid providers. They exercise real Git worktrees, local subproces
 For changes to the plugin manifests, use the relevant client validators when available.
 
 ```sh
+claude plugin validate . --strict
 claude plugin validate plugins/agentelier --strict
+claude plugin validate plugins/agentelier-lead --profile directory --strict
 python3 scripts/install_agy.py --validate-only
 grok plugin validate plugins/agentelier
+```
+
+For release packages, use a clean checkout and create `.local` first. The Antigravity installer validates the staged folder and the ZIP with the native CLI. The portable Lead ZIP has a root manifest and one skill, with no executable code, server or hooks.
+
+```sh
+python3 scripts/install_agy.py --archive .local/agentelier-antigravity.zip
+git archive --format=zip --output=.local/agentelier-lead.zip HEAD:plugins/agentelier-lead plugin.json skills assets README.md LICENSE
 ```
 
 To test a local build, add this checkout as the marketplace with `codex plugin marketplace add "$PWD"` or `claude plugin marketplace add "$PWD"`. Use a profile without the published marketplace of the same name. Follow the remaining [installation steps](GUIDE.md#install). For AGY, run the installer in this checkout.

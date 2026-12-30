@@ -49,9 +49,14 @@ def install(root: Path, *, uninstall: bool = False):
     with TemporaryDirectory(dir=root.parent) as temp:
         stage = Path(temp) / "agentelier"
         stage.mkdir()
-        for file in [*PLUGIN.glob("*.py"), PLUGIN / "server.py.lock"]:
+        for file in [
+            *PLUGIN.glob("*.py"),
+            PLUGIN / "server.py.lock",
+            PLUGIN / "README.md",
+            PLUGIN.parents[1] / "LICENSE",
+        ]:
             shutil.copyfile(file, stage / file.name)
-        for folder in (".cursor-plugin", "grok", "skills"):
+        for folder in (".cursor-plugin", "grok", "skills", "assets"):
             shutil.copytree(
                 PLUGIN / folder,
                 stage / folder,

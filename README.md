@@ -12,7 +12,7 @@ Install this plugin from https://agentelier.dev/install.md
 
 That installs Agentelier in the current app. For more, add “Set it up in Codex and Claude Code.” Open a fresh chat when it’s done.
 
-[Manual setup](GUIDE.md#manual-setup) · [Instructions for coding agents](website/public/install.md)
+[Manual setup](GUIDE.md#manual-setup) · [Lead only](GUIDE.md#standalone-lead) · [Instructions for coding agents](website/public/install.md)
 
 ## Lead · Split the work
 
