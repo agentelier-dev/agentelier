@@ -12,7 +12,9 @@ Use trusted repositories and test commands. A Git worktree separates edits, but 
 
 Grok workers request the CLI’s strict sandbox. Relay adds shell permission rules for simple test commands. Grok normalizes commands and can also allow read-only operations such as listing files. These rules do not guarantee exact argument matching. On macOS, child processes can still have network access. Use only trusted repositories.
 
-GitHub Copilot workers receive file tools and a write rule scoped to the worktree. Relay denies shell and URL tools and runs tests independently. Copilot discussions and text assignments have no file tools. The child CLI keeps its native local session, with session sync disabled for that run. Relay saves only the session ID and final worker report in `worker.jsonl`. Your host session keeps its own sync settings.
+GitHub Copilot uses your local sign-in. Relay forwards system settings and profile paths (`COPILOT_HOME` and `GH_CONFIG_DIR`) to the Copilot CLI. It leaves out shell tokens, provider overrides and unrelated project variables. Independent verification commands run separately in your test environment.
+
+Copilot workers receive file tools and a write rule scoped to the worktree. Relay denies shell and URL tools and runs tests independently. Copilot discussions and text assignments have no file tools. The child CLI keeps its native local session, with session sync disabled for that run. Relay saves only the session ID and final worker report in `worker.jsonl`. Your host session keeps its own sync settings.
 
 ## What other agents receive
 

@@ -18,6 +18,8 @@ def app_environment():
 
 def job_environment():
     settings = app_environment()
+    if path := os.getenv("GH_CONFIG_DIR"):
+        settings["GH_CONFIG_DIR"] = path
     if path := os.getenv("AGENTELIER_GROK_APP"):
         settings["AGENTELIER_GROK_APP"] = path
     if path := os.getenv("AGENTELIER_AGY_APP"):

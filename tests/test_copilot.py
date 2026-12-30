@@ -134,6 +134,33 @@ class CopilotTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(events=events), self.assertRaises(ValueError):
                 copilot.result(stream(*events))
 
+    async def test_peer_uses_local_profile_without_project_or_provider_overrides(self):
+        with (
+            patch.dict(
+                os.environ,
+                clear=True,
+                PATH="local tools",
+                COPILOT_HOME=str(self.home),
+                GH_CONFIG_DIR="local GitHub profile",
+                COPILOT_PROVIDER_BASE_URL="https://example.invalid",
+                PRIVATE_PROJECT_VALUE="private",
+                GROK_HOME="unrelated profile",
+            ),
+            patch("providers.spawn", side_effect=FileNotFoundError) as launch,
+        ):
+            with self.assertRaises(providers.ProviderError):
+                await providers.ask(
+                    "copilot", "Review retry.", Vote.model_json_schema()
+                )
+            settings = launch.call_args.kwargs["env"]
+            self.assertEqual(settings["PATH"], "local tools")
+            self.assertEqual(settings["COPILOT_HOME"], str(self.home))
+            self.assertEqual(settings["GH_CONFIG_DIR"], "local GitHub profile")
+            self.assertEqual(settings["AGENT_RELAY_CHILD"], "1")
+            self.assertNotIn("PRIVATE_PROJECT_VALUE", settings)
+            self.assertNotIn("COPILOT_PROVIDER_BASE_URL", settings)
+            self.assertNotIn("GROK_HOME", settings)
+
     async def test_only_checkout_edits_are_allowed_and_the_log_has_no_private_fields(
         self,
     ):
@@ -160,6 +187,8 @@ class CopilotTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(kwargs["env"]["COPILOT_ALLOW_ALL"], "false")
             self.assertEqual(kwargs["env"]["COPILOT_PLUGIN_DIR_ONLY"], "true")
+            self.assertEqual(kwargs["env"]["COPILOT_HOME"], str(self.home))
+            self.assertFalse("PRIVATE_PROJECT_VALUE" in kwargs["env"])
             self.assertNotIn("sensitive prompt", " ".join(args))
             return await spawn(
                 sys.executable,
@@ -170,7 +199,9 @@ class CopilotTests(unittest.IsolatedAsyncioTestCase):
             )
 
         with (
-            patch.dict(os.environ, COPILOT_ALLOW_ALL="true"),
+            patch.dict(
+                os.environ, COPILOT_ALLOW_ALL="true", PRIVATE_PROJECT_VALUE="private"
+            ),
             patch("worker.spawn", side_effect=substitute),
         ):
             reply = await worker.run_agent(

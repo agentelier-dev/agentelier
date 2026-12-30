@@ -175,6 +175,10 @@ def _result(agent: str, stdout: bytes) -> dict:
     raise ProviderError("codex returned no final message")
 
 
+def provider_environment(agent: str) -> dict:
+    return copilot.environment() if agent == "copilot" else agent_environment()
+
+
 async def ask(agent: str, prompt: str, schema: dict) -> dict:
     """Use a fresh working directory and send the full prompt through stdin."""
     if os.environ.get("AGENT_RELAY_CHILD"):
@@ -182,11 +186,10 @@ async def ask(agent: str, prompt: str, schema: dict) -> dict:
     try:
         with TemporaryDirectory(prefix="agentelier-") as directory:
             args, data = _request(agent, prompt, schema, directory)
-            env = agent_environment()
             process = await spawn(
                 *args,
                 cwd=directory,
-                env=copilot.environment(env) if agent == "copilot" else env,
+                env=provider_environment(agent),
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
