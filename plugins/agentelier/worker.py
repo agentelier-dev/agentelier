@@ -6,12 +6,11 @@ import json
 import os
 import re
 from pathlib import Path
-from process_env import agent_environment
 from runtime import spawn, stop_group
 from uuid import UUID
 
 import copilot
-from providers import ProviderError, grok_command, grok_result
+from providers import ProviderError, grok_command, grok_result, provider_environment
 
 WORK_SECONDS = 1200
 HANDOVER_SECONDS = 150
@@ -183,11 +182,10 @@ async def run_agent(
     try:
         log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         with _log(path) as output, _log(log_dir / "worker.stderr.log") as errors:
-            env = agent_environment()
             child = await spawn(
                 *command,
                 cwd=repo,
-                env=copilot.environment(env) if agent == "copilot" else env,
+                env=provider_environment(agent),
                 stdin=asyncio.subprocess.PIPE,
                 # Both raw streams can include private reasoning.
                 stdout=asyncio.subprocess.PIPE

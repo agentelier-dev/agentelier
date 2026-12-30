@@ -24,6 +24,7 @@ class ClaudeDirectoryTests(unittest.IsolatedAsyncioTestCase):
             PATH="local tools",
             CODEX_HOME="local profile",
             COPILOT_HOME="local copilot",
+            GH_CONFIG_DIR="local GitHub profile",
             AGENTELIER_GROK_APP="custom launcher",
             GIT_WORK_TREE="wrong checkout",
             PRIVATE_PROJECT_VALUE="private",
@@ -36,7 +37,11 @@ class ClaudeDirectoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(process_env.app_environment(), settings)
             self.assertEqual(
                 process_env.job_environment(),
-                {**settings, "AGENTELIER_GROK_APP": "custom launcher"},
+                {
+                    **settings,
+                    "GH_CONFIG_DIR": "local GitHub profile",
+                    "AGENTELIER_GROK_APP": "custom launcher",
+                },
             )
             self.assertEqual(
                 process_env.agent_environment(),
