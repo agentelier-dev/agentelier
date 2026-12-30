@@ -12,6 +12,15 @@ Your agent checks prerequisites, installs the plugin in the current app and veri
 
 Open a fresh chat and look for **Lead**, **Relay** and **Handover**. [Try a task](#try-it) or [read the instructions your agent follows](website/public/install.md).
 
+### Standalone Lead
+
+For coordination inside one app, install **Agentelier Lead**. It uses the host’s own subagents where available and needs no server, hook or second subscription. The full **Agentelier** plugin already includes Lead and adds cross-app Relay and Handover. Pick one edition.
+
+- **Claude Code** — In chat, run `/plugin install agentelier-lead --marketplace agentelier-dev/agentelier`.
+- **Codex** — In a terminal, add the marketplace once with `codex plugin marketplace add agentelier-dev/agentelier`, then run `codex plugin add agentelier-lead@agentelier`.
+
+Start a new chat and ask “Use Lead to reproduce a duplicate order and trace the retry path in parallel. Report before editing.” [See what the standalone skill does](plugins/agentelier-lead).
+
 ### Platform support
 
 Discussions, Git worktrees and offline handover drafts run locally. Use one OS and user account for the checkout, plugin and signed-in CLIs. Windows and WSL have separate session histories.
@@ -36,12 +45,16 @@ codex plugin add agentelier@agentelier
 
 #### Claude Code
 
+Run `/plugin install agentelier --marketplace agentelier-dev/agentelier` in chat, or use the terminal.
+
 ```sh
 claude plugin marketplace add https://github.com/agentelier-dev/agentelier.git
 claude plugin install agentelier@agentelier
 ```
 
 #### Antigravity
+
+The [latest release](https://github.com/agentelier-dev/agentelier/releases/latest) includes a native `agentelier-antigravity.zip`. Unzip it into an empty folder and run `agy plugin install <folder>` with the path that contains `plugin.json`. To install from source instead, run these commands.
 
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git

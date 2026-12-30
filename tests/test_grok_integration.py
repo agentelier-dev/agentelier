@@ -58,6 +58,8 @@ class GrokIntegrationTests(unittest.IsolatedAsyncioTestCase):
             manifest = json.loads((plugin / ".cursor-plugin/plugin.json").read_text())
             self.assertEqual(manifest["name"], plugin.name)
             self.assertTrue((plugin / manifest["hooks"]).is_file())
+            self.assertTrue((plugin / manifest["logo"]).is_file())
+            self.assertTrue((plugin / "README.md").is_file())
             self.assertFalse((plugin / ".claude-plugin").exists())
             self.assertTrue((plugin / "server.py.lock").is_file())
             note = plugin / "local.md"

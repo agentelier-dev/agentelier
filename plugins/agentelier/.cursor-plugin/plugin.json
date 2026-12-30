@@ -1,6 +1,7 @@
 {
   "name": "agentelier-grok",
-  "version": "0.8.0",
+  "displayName": "Agentelier Grok",
+  "version": "0.8.1",
   "author": {
     "name": "Agentelier"
   },
@@ -8,6 +9,8 @@
   "repository": "https://github.com/agentelier-dev/agentelier",
   "license": "MIT",
   "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
+  "logo": "assets/mark.svg",
+  "keywords": ["coding-agents", "delegation", "git-worktrees", "handover"],
   "hooks": "./grok/hooks.json",
   "mcpServers": {
     "relay": {
