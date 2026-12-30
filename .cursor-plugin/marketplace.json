@@ -6,7 +6,7 @@
     {
       "name": "agentelier-grok",
       "source": "plugins/agentelier",
-      "description": "Coordinate work, compare plans and hand tasks between Grok Build, Claude Code, Codex and Antigravity."
+      "description": "Coordinate work, compare plans and hand tasks between Grok Build, Claude Code, Codex, Antigravity and GitHub Copilot."
     }
   ]
 }

@@ -240,14 +240,16 @@ details p {
   mix-blend-mode: multiply;
 }
 .providers {
-  justify-content: center;
-  gap: clamp(8px, 4vw - 24px, 48px);
+  justify-content: space-evenly;
+  gap: clamp(8px, 1.4vw, 23px);
   border-top: 1px solid var(--rule);
   padding: clamp(32px, 3.25vw, 56px) 0;
 }
 .providers a {
   min-width: 44px;
-  font-size: clamp(22px, 2.02vw, 34px);
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: clamp(18px, 1.72vw, 28px);
   font-weight: 670;
   letter-spacing: -0.028em;
   gap: 0.39em;
@@ -256,15 +258,14 @@ details p {
   width: 1.35em;
 }
 .providers a:nth-of-type(2) {
-  font:
-    normal 635 clamp(22px, 2vw, 34px) Georgia,
-    serif;
+  font-family: Georgia, serif;
+  font-weight: 635;
 }
 .providers a:nth-of-type(3) {
   font-weight: 580;
 }
 .exchange {
-  width: min(5vw, 84px);
+  width: min(4vw, 66px);
   stroke-width: 2.2;
   color: var(--rust);
 }
@@ -535,6 +536,29 @@ details p {
     grid-template-columns: 37% minmax(0, 1fr);
     gap: 4%;
   }
+  .providers {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .providers a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1.25;
+    font-size: clamp(15px, 2.1vw, 19px);
+  }
+  .providers img {
+    width: 30px;
+  }
+  .exchange {
+    width: 4.5vw;
+    stroke-width: 3;
+  }
+}
+@media (max-width: 700px) {
+  .exchange {
+    display: none;
+  }
 }
 @media (max-width: 800px) {
   :root {
@@ -575,25 +599,6 @@ details p {
   .orchestra {
     width: min(100%, 570px);
     margin: auto;
-  }
-  .providers {
-    justify-content: space-between;
-    gap: 5px;
-  }
-  .providers a,
-  .providers a:nth-of-type(2) {
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-    line-height: 1.25;
-    font-size: clamp(14px, 3.7vw, 18px);
-  }
-  .providers img {
-    width: 30px;
-  }
-  .exchange {
-    width: 6vw;
-    stroke-width: 3;
   }
   .theatre,
   .install {
@@ -661,10 +666,17 @@ details p {
     gap: 0.4em;
   }
   .providers {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px 0;
     padding: 24px 0;
   }
-  .exchange {
-    display: none;
+  .providers a {
+    flex-basis: 33.333%;
+    font-size: clamp(14px, 3.9vw, 17px);
+  }
+  .providers a:nth-of-type(n + 4) {
+    flex-basis: 42%;
   }
   .theatre,
   .install,

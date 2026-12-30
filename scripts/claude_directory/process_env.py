@@ -9,6 +9,8 @@ def app_environment():
     settings = desktop_environment()
     if path := os.getenv("CODEX_HOME"):
         settings["CODEX_HOME"] = path
+    if path := os.getenv("COPILOT_HOME"):
+        settings["COPILOT_HOME"] = path
     if path := os.getenv("CLAUDE_CONFIG_DIR"):
         settings["CLAUDE_CONFIG_DIR"] = path
     return settings

@@ -1,6 +1,6 @@
 # Agentelier
 
-Use your coding subscriptions together on macOS, Linux and Windows. Stay in Codex, Claude Code, Antigravity or Grok Build and bring the others into the same task.
+Use your coding subscriptions together on macOS, Linux and Windows. Stay in Codex, Claude Code, Antigravity, Grok Build or GitHub Copilot and bring the others into the same task.
 
 ## Install
 

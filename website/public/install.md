@@ -34,6 +34,19 @@ claude plugin details agentelier@agentelier
 
 Verify all three skills and the `relay` server. Check enabled status with `claude plugin list --json`.
 
+## GitHub Copilot
+
+Check `copilot --version`, `copilot plugin marketplace list --json` and `copilot plugin list --json`. Use the current GitHub Copilot CLI. Add the marketplace only if missing. Choose the full `agentelier` package for cross-app work.
+
+```sh
+copilot plugin marketplace add agentelier-dev/agentelier
+copilot plugin install agentelier@agentelier
+copilot plugin list --json
+copilot mcp list --json
+```
+
+Verify Agentelier is enabled and provides the local `relay` server. Keep server arguments and environment settings private. In the GitHub Copilot app, check the plugin in a new local session. If the app uses a separate plugin list, add the same marketplace and enable Agentelier there. A desktop handover opens a prompt to confirm. Select the reported local checkout before sending it.
+
 ## Antigravity or Grok Build Desktop
 
 Check the requested app first. If installation is needed, use a clean checkout of the official repo or clone it once in a new temporary directory outside the user’s project.

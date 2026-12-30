@@ -30,6 +30,7 @@ with TemporaryDirectory() as temp:
         ".DS_Store",
         ".claude-plugin",
         ".cursor-plugin",
+        "com.github.copilot",
         ".mcp.json",
         "grok",
         "__pycache__",

@@ -1,12 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentelier",
-  "version": "0.8.2",
-  "author": {"name": "Agentelier"},
+  "version": "0.9.0",
+  "author": {"name": "Agentelier", "url": "https://agentelier.dev"},
   "homepage": "https://agentelier.dev",
   "repository": "https://github.com/agentelier-dev/agentelier",
   "license": "MIT",
-  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
+  "keywords": ["coding-agents", "code-review", "git-worktrees", "handover"],
+  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity, Grok Build and GitHub Copilot.",
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "^relay-(prepare_)?handover$",
+        "bash": "uv run --no-project --python '>=3.11' python -I -X utf8 \"$COPILOT_HOOK_DIR/session.py\"",
+        "powershell": "uv run --no-project --python '>=3.11' python -I -X utf8 (Join-Path $env:COPILOT_HOOK_DIR 'session.py')",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

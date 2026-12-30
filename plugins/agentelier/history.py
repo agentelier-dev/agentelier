@@ -11,6 +11,7 @@ from urllib.parse import quote
 from uuid import UUID
 
 from codex_server import codex_server
+from copilot import final_answer
 
 
 def _append(messages: list[dict], role: str, content, phase=None):
@@ -252,6 +253,55 @@ def _grok(session: str, repo: Path):
     return _grok_tui(session, repo, path) if path else []
 
 
+def _copilot(session: str, repo: Path):
+    home = Path(os.environ.get("COPILOT_HOME") or Path.home() / ".copilot").resolve()
+    path = home / "session-state" / session / "events.jsonl"
+    if not path.is_file() or path.resolve() != path:
+        raise ValueError(
+            "No matching local Copilot CLI session. For an app session supply its ghapp://sessions/ link."
+        )
+    messages = []
+    started = False
+    with path.open(encoding="utf-8") as transcript:
+        for line in transcript:
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            if (
+                event.get("agentId")
+                or event.get("checkpoint")
+                or event.get("ephemeral")
+            ):
+                continue
+            kind = event["type"]
+            data = event["data"]
+            if kind == "session.start":
+                if started or data["sessionId"] != session:
+                    raise ValueError("Copilot history belongs to another session.")
+                started = True
+            if not started:
+                raise ValueError("Missing Copilot session header.")
+            if kind == "session.start" or (
+                kind == "session.resume" and data.get("context")
+            ):
+                cwd = Path(data["context"]["cwd"])
+                if not cwd.is_absolute() or not cwd.resolve().is_relative_to(repo):
+                    raise ValueError(
+                        "The Copilot session does not belong to this workspace."
+                    )
+            elif kind == "user.message":
+                # source labels skill expansions, notifications and agent messages.
+                if not (
+                    data.get("source")
+                    or data.get("agentAuthored")
+                    or data.get("isAutopilotContinuation")
+                ):
+                    _append(messages, "user", data["content"])
+            elif kind == "assistant.message":
+                _append(messages, "assistant", final_answer(data))
+    return messages
+
+
 def _visible_answer(item):
     if item.get("phase") not in (None, "commentary", "partial_answer", "final_answer"):
         return False
@@ -313,6 +363,8 @@ async def export_history(agent: str, session_id: str, repo: Path) -> list[dict]:
                 messages = await asyncio.to_thread(_agy, session)
             elif agent == "grok":
                 messages = await asyncio.to_thread(_grok, session, repo)
+            elif agent == "copilot":
+                messages = await asyncio.to_thread(_copilot, session, repo)
             else:
                 raise ValueError("Unknown source provider.")
     except (

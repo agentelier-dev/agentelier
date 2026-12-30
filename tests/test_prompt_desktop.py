@@ -1,4 +1,4 @@
-# ABOUTME: Exercises Grok Build launch requests against stubbed native commands.
+# ABOUTME: Exercises Grok Build and GitHub Copilot launch requests against stubbed native commands.
 # ABOUTME: Checks packet privacy, workspace routing and honest confirmation states.
 
 import os
@@ -11,11 +11,11 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from agy_desktop import state_root
-from grok_desktop import open_grok
+from prompt_desktop import open_copilot, open_grok
 from jobs import write_json
 
 
-class GrokDesktopTests(unittest.IsolatedAsyncioTestCase):
+class PromptDesktopTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.home = Path(self.enterContext(TemporaryDirectory())).resolve()
         self.enterContext(patch.object(Path, "home", return_value=self.home))
@@ -34,7 +34,61 @@ class GrokDesktopTests(unittest.IsolatedAsyncioTestCase):
         self.path = self.folder / "brief.json"
         write_json(self.path, self.brief)
         self.enterContext(patch("launchers.sys.platform", "darwin"))
-        self.run = self.enterContext(patch("grok_desktop.subprocess.run"))
+        self.run = self.enterContext(patch("prompt_desktop.subprocess.run"))
+
+    async def test_copilot_deep_link_is_interactive_and_contains_only_a_packet_reference(
+        self,
+    ):
+        title = "Relay · Private project · Codex → Copilot · Handover"
+        for system in ("darwin", "linux", "win32"):
+            with (
+                self.subTest(system=system),
+                patch("sys.platform", system),
+                patch.object(os, "startfile", create=True) as start,
+            ):
+                result = await open_copilot(self.folder.name, title=title)
+                self.assertEqual(result["status"], "confirmation_required")
+                self.assertEqual(result["workspace"], str(self.repo))
+                self.assertEqual(result["suggested_title"], title)
+                self.assertNotIn("session_id", result)
+                if system == "win32":
+                    start.assert_called_once()
+                    link = start.call_args.args[0]
+                    self.run.assert_not_called()
+                else:
+                    self.run.assert_called_once()
+                    args = self.run.call_args.args[0]
+                    self.assertEqual(
+                        args[:-1],
+                        ["/usr/bin/open", "-b", "com.github.githubapp"]
+                        if system == "darwin"
+                        else ["xdg-open"],
+                    )
+                    link = args[-1]
+                url = urlsplit(link)
+                self.assertEqual(
+                    (url.scheme, url.netloc, url.path), ("ghapp", "session", "/new")
+                )
+                self.assertEqual(
+                    parse_qs(url.query),
+                    {"mode": ["interactive"], "prompt": [result["prompt"]]},
+                )
+                self.assertIn(self.folder.name, result["prompt"])
+                for value in (str(self.repo), self.brief["source_session"], "Private"):
+                    self.assertNotIn(value, result["prompt"])
+                self.run.reset_mock()
+
+    async def test_copilot_reports_fallback_without_retrying_or_claiming_success(self):
+        self.run.side_effect = [OSError(), subprocess.TimeoutExpired("open", 20)]
+        for expected in ("unavailable", "uncertain"):
+            result = await open_copilot(self.folder.name)
+            self.assertEqual(result["status"], expected)
+            self.assertIn("relay_context", result["prompt"])
+            self.assertNotIn("session_id", result)
+        self.assertEqual(self.run.call_count, 2)
+        write_json(self.path, dict(self.brief, run_id=uuid4().hex))
+        with self.assertRaises(ValueError):
+            await open_copilot(self.folder.name)
 
     async def test_native_commands_keep_checkout_and_brief_out_of_the_prompt_link(self):
         title = "Relay · Private project · Claude → Grok Build · Handover"
