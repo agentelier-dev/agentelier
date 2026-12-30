@@ -14,6 +14,8 @@ Grok workers request the CLI’s strict sandbox. Relay adds shell permission rul
 
 GitHub Copilot uses your local sign-in. Relay forwards system settings and profile paths (`COPILOT_HOME` and `GH_CONFIG_DIR`) to the Copilot CLI. It leaves out shell tokens, provider overrides and unrelated project variables. Independent verification commands run separately in your test environment.
 
+The optional [Copilot desktop setup](GUIDE.md#github-copilot) records tool directories in the installed plugin’s `mcp.json` and Bash hook. Use a terminal with trusted executables on your `PATH`. The setup leaves your shell profile and Copilot permissions alone. Run it with `--restore` to put back the shipped launchers.
+
 Copilot workers receive file tools and a write rule scoped to the worktree. Relay denies shell and URL tools and runs tests independently. Copilot discussions and text assignments have no file tools. The child CLI keeps its native local session, with session sync disabled for that run. Relay saves only the session ID and final worker report in `worker.jsonl`. Your host session keeps its own sync settings.
 
 ## What other agents receive
