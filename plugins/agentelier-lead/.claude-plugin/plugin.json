@@ -1,6 +1,6 @@
 {
   "name": "agentelier-lead",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Split a coding task among native subagents, follow their progress and verify the combined result in one chat. Works solo when delegation is unavailable.",
   "author": {"name": "Timo Bejan", "url": "https://agentelier.dev"},
   "homepage": "https://agentelier.dev",
