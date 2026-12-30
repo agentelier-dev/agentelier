@@ -69,6 +69,16 @@ copilot plugin list --json
 
 In a new local session, try “Use Relay to discuss with Codex how to round retry delays so we never retry early.” Workers use the CLI. Receiving a handover in the [Copilot app](https://github.com/github/app/releases) requires the full plugin there too.
 
+**If the app can’t find `uv`** — Check **Customize → Installed → relay** for **Connected**. On macOS and Linux, the app may have a shorter `PATH` than your terminal. Run these commands in a terminal that can find `uv` and your coding CLIs. If you have a current Agentelier checkout, run just the last command from its root.
+
+```sh
+git clone --depth 1 https://github.com/agentelier-dev/agentelier.git
+cd agentelier
+uv run --no-project --python 3.13 python -X utf8 scripts/configure_copilot.py
+```
+
+This saves tool directories in the installed plugin’s MCP and Bash hook settings only. Restart Copilot if needed and check **Connected** again. Rerun after moving a tool or if an update resets the paths. Append `--restore` to restore the original settings.
+
 #### Antigravity
 
 On macOS and Linux, the desktop app can have a different `PATH` from your terminal. Use the installer below to save the locations of `uv` and your coding tools in Agentelier’s local configuration. Rerun it if you move a tool or install another client.
@@ -146,7 +156,13 @@ Search for a title like **Relay · Undo Send · Codex → Claude · Handover**. 
 
 **Receiving in Grok Build.** A [native prompt link](https://docs.grok.com/build/agents-window/reference/deeplinks) asks you to choose **Create Chat**. After that, choose the local computer and select the reported checkout in the project picker. Grok can default to the previous project. Review the filled prompt and send it. Use **Chat actions → Rename** with the suggested Relay title. The result is `confirmation_required` until you take these steps. Relay does not receive a desktop ID or a delivery receipt from the link. If the prompt is missing, paste the returned prompt into a new local chat in that checkout.
 
-**Receiving in GitHub Copilot.** Save any unsent text first. Approve the [native prompt link](https://docs.github.com/en/copilot/how-tos/github-copilot-app/open-with-deep-links), select the exact local checkout from the report and send the prefilled prompt. Rename the session with the suggested Relay title. Relay reports `confirmation_required` and gets no delivery receipt.
+**Receiving in GitHub Copilot.** Save any unsent text first. Choosing **Allow** on the [native prompt link](https://docs.github.com/en/copilot/how-tos/github-copilot-app/open-with-deep-links) fills in the prompt. You still need to send it.
+
+1. Choose **This computer** and **Interactive** mode. Under **Repository**, select the exact folder in the handover report.
+2. Under **Workspace**, turn off **New worktree** and check the branch. A fresh worktree leaves uncommitted changes behind.
+3. Send the prompt. Review the request to read the brief with `relay_context`. Use **Session actions → Rename** for the suggested Relay title.
+
+Check the reply in the app. Relay reports `confirmation_required` because the link provides no delivery receipt.
 
 If the app is unavailable or signed out, open the reported checkout in a terminal. Start `copilot --name "Relay · Retry clock · Codex → Copilot · Handover"` with the suggested title for your task. Paste the returned prompt in that session with Agentelier enabled. Use one receiver so two sessions never edit the same checkout.
 
@@ -179,7 +195,7 @@ Use `discuss` and `reply` to reach a decision. Pass its `agreement_id` to `deleg
 - Poll `check(run_id)` while `running`. Use `cancel` to stop. Set `desktop=true` to show a worker on completion or call `open_worker(run_id)` later.
 - Fetch `relay_context` sections `report`, `patch` and `test-1` through `test-12`. Pass `next_offset` as `offset` until null. For partial staging, inspect `staged`, `unstaged` and `untracked`. Inspect `unrepresented` paths directly and review `verification_changed` separately.
 - For `handover`, take `source_session` from `printenv CODEX_THREAD_ID` in the original Codex thread. Claude, AGY and Grok Build use a native hook or the Grok CLI session ID. If unavailable, supply the exact source UUID. Grok desktop sources link to the conversation ID and visible local history. Grok CLI sources include a resume command. Set `source_dir` if continuing in another checkout. Include completed reviews via `related_ids`. Read `brief`, then `context` or specific `message-N` sections as needed. Only `prepare_handover` creates an offline draft.
-- For GitHub Copilot use `copilot` as the provider. The CLI hook supplies the active UUID for a handover or draft. If needed, use `/session id` and supply the UUID explicitly. Resume the CLI session with `copilot --resume=<id>` in its checkout. For an app-local session you can supply its exact `ghapp://sessions/…` link as `source_session` to transfer only the brief and reference, without exporting a transcript.
+- For GitHub Copilot use `copilot` as the provider. The CLI hook supplies the active UUID for a handover or draft. If needed, use `/session id` and supply the UUID explicitly. Resume the CLI session with `copilot --resume=<id>` in its checkout. In the desktop app, choose **Session actions → Copy session ID**. Supply `ghapp://sessions/<copied-id>` as `source_session` to share just the brief and reference, without exporting a transcript.
 
 </details>
 

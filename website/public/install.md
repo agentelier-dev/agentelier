@@ -45,9 +45,13 @@ copilot plugin list --json
 copilot mcp list --json
 ```
 
-Verify Agentelier is enabled and provides the local `relay` server. Keep server arguments and environment settings private. In the GitHub Copilot app, check the plugin in a new local session. If the app uses a separate plugin list, add the same marketplace and enable Agentelier there. A desktop handover opens a prompt to confirm. Select the reported local checkout before sending it.
+Verify Agentelier is enabled and provides the local `relay` server. Keep server arguments and environment settings private. In the Copilot app, check **Customize → Installed → relay** for **Connected**. If the app uses a separate plugin list, add the same marketplace and enable Agentelier there.
 
-## Antigravity or Grok Build Desktop
+If the app cannot find `uv` on macOS or Linux, follow [local desktop setup](#local-desktop-setup).
+
+For a handover, select the reported local folder and turn off **Workspace → New worktree** before sending the prompt. [Desktop instructions](https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#desktop-sessions-and-handovers).
+
+## Local desktop setup
 
 Check the requested app first. If installation is needed, use a clean checkout of the official repo or clone it once in a new temporary directory outside the user’s project.
 
@@ -56,8 +60,9 @@ git clone --depth 1 https://github.com/agentelier-dev/agentelier.git
 cd agentelier
 ```
 
-Run only the installer for the requested app, from the checkout root.
+Run only the step for the requested app, from the checkout root.
 
+- **GitHub Copilot** — Only if the app cannot find `uv` on macOS or Linux, run `uv run --no-project --python 3.13 python -X utf8 scripts/configure_copilot.py` in a terminal with the tools on `PATH`. This updates only Agentelier’s local MCP and Bash hook settings. Append `--restore` to undo. Restart Copilot if needed and check the connection again.
 - **Antigravity** — Run `uv run --no-project --python 3.13 python -X utf8 scripts/install_agy.py`, then `agy plugin list --json`. Check the three skills and the `relay` server. In **Plugins → Installed → Agentelier**, check **MCP** for the relay tools and **Automations** for the running listener. Leave any permission review to the user. If Desktop cannot find `uv` on macOS or Linux, rerun the installer from a terminal that can find `uv` and the coding CLIs. It records local tool paths for this plugin only.
 - **Grok Build Desktop** — Run `uv run --no-project --python 3.13 python -X utf8 scripts/install_grok.py`. Check for all three skills in `~/.cursor/plugins/local/agentelier-grok/skills/`. After reload, check **Customize → Manage installed plugins → Agentelier Grok**. An imported Claude plugin can appear separately.
 

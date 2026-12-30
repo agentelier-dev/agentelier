@@ -10,26 +10,18 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from desktop_tools import desktop_tools
+
 
 def configure_desktop(target: Path):
     """Finder and desktop launchers can omit the terminal's executable directories."""
-    search = os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
-    uv = shutil.which("uv", path=search)
-    if not uv:
-        raise SystemExit("Install uv and add its absolute directory to PATH first.")
-
-    # Keep only tool directories and system paths. The sidecar needs the app's
-    # own PATH for agentapi, so only the MCP server receives this override.
-    directories = [str(Path(uv).parent)]
-    for tool in ("git", "codex", "claude", "agy", "grok", "copilot", "node"):
-        if executable := shutil.which(tool, path=search):
-            directories.append(str(Path(executable).parent))
-    directories.extend(("/usr/bin", "/bin", "/usr/sbin", "/sbin"))
+    uv, search = desktop_tools()
+    # Keep the app's own PATH for agentapi in the sidecar.
     mcp = target / "mcp_config.json"
     config = json.loads(mcp.read_bytes())
     relay = config["mcpServers"]["relay"]
     relay["command"] = uv
-    relay.setdefault("env", {})["PATH"] = os.pathsep.join(dict.fromkeys(directories))
+    relay.setdefault("env", {})["PATH"] = search
     mcp.write_text(json.dumps(config, indent=2) + "\n")
 
     listener = target / "sidecars/relay/sidecar.json"
