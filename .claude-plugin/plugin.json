@@ -1,0 +1,15 @@
+{
+  "name": "agentelier",
+  "displayName": "Agentelier",
+  "version": "0.8.2",
+  "description": "Discuss a plan with another coding agent, delegate a fix in a Git worktree, or pass on a short brief and a session reference. No chat history export.",
+  "author": {"name": "Timo Bejan", "url": "https://agentelier.dev"},
+  "homepage": "https://agentelier.dev",
+  "repository": "https://github.com/agentelier-dev/agentelier",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/agentelier-dev/agentelier/blob/claude-directory/README.md#privacy",
+  "supportUrl": "https://github.com/agentelier-dev/agentelier/issues",
+  "documentationUrl": "https://github.com/agentelier-dev/agentelier/blob/claude-directory/README.md",
+  "termsOfServiceUrl": "https://github.com/agentelier-dev/agentelier/blob/main/LICENSE",
+  "keywords": ["delegation", "git-worktrees", "code-review", "handover"]
+}
