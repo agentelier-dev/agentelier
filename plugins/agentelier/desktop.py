@@ -5,7 +5,8 @@ import asyncio
 import errno
 import json
 import os
-import pty
+import sys
+import subprocess
 import shlex
 from contextlib import ExitStack
 from pathlib import Path
@@ -17,7 +18,8 @@ from history import export_history, grok_is_desktop
 from jobs import progress, read_json, write_json
 from packets import EXCERPT_CHARS, publish
 from session_titles import set_title, show_codex
-from worker import run_agent, stop_group
+from worker import run_agent
+from runtime import command, stop_group
 from workspace import git, review, revision
 
 
@@ -57,8 +59,31 @@ async def reopen(agent, session, repo):
     ref = source_ref(agent, session, repo)
     if agent == "codex":
         ref["sidebar"] = await show_codex(session, repo)
+    if sys.platform == "win32":
+        try:
+            if agent == "codex":
+                await asyncio.to_thread(os.startfile, ref["link"])
+            else:
+                # Claude requires terminal handles. A fresh console supplies them
+                # even when Relay itself runs under a background MCP process.
+                await asyncio.to_thread(
+                    subprocess.run,
+                    command("claude", "--desktop", "--resume", session),
+                    cwd=repo,
+                    creationflags=subprocess.CREATE_NEW_CONSOLE,
+                    timeout=30,
+                    check=True,
+                )
+            status = "open_requested"
+        except (OSError, subprocess.SubprocessError):
+            status = "unavailable"
+        return dict(status=status, session_id=session, **ref)
     args = (
-        ["/usr/bin/open", "-b", "com.openai.codex", ref["link"]]
+        (
+            ["/usr/bin/open", "-b", "com.openai.codex", ref["link"]]
+            if sys.platform == "darwin"
+            else ["xdg-open", ref["link"]]
+        )
         if agent == "codex"
         else shlex.split(ref["resume"])
     )
@@ -66,6 +91,8 @@ async def reopen(agent, session, repo):
         with ExitStack() as stack:
             stream = asyncio.subprocess.DEVNULL
             if agent == "claude":
+                import pty
+
                 # Claude checks both stdin and stdout even for --desktop --resume.
                 master, stream = pty.openpty()
                 stack.callback(os.close, master)
@@ -89,7 +116,7 @@ async def reopen(agent, session, repo):
                 await asyncio.wait_for(proc.wait(), timeout=30)
             except (TimeoutError, asyncio.CancelledError):
                 if proc.returncode is None:
-                    stop_group(proc.pid)
+                    stop_group(proc)
                     await proc.wait()
                 raise
         status = "open_requested" if proc.returncode == 0 else "unavailable"

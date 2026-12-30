@@ -1,6 +1,6 @@
 # Agentelier
 
-Use your coding subscriptions together on macOS. Stay in Codex, Claude Code, Antigravity or Grok Build and bring the others into the same task.
+Use your coding subscriptions together on macOS, Linux and Windows. Stay in Codex, Claude Code, Antigravity or Grok Build and bring the others into the same task.
 
 ## Install
 
@@ -28,7 +28,7 @@ That installs Agentelier in the current app. For more, add “Set it up in Codex
 
 > Damn, I’m almost out of Codex usage. Hand this task over to Claude Code.
 
-Claude Code opens a new chat in the same checkout with a short brief and a link to the original conversation.
+With Claude Desktop installed, Claude Code opens a new chat in the same checkout with a short brief and a link to the original conversation.
 
 [Watch the handover](https://agentelier.dev/?film=handover#films) · [Try both examples](examples)
 

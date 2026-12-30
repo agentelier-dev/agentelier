@@ -4,9 +4,8 @@
 import asyncio
 import json
 import os
-import signal
-from contextlib import suppress
 from pathlib import Path
+from runtime import spawn, stop_group
 from tempfile import TemporaryDirectory
 
 TIMEOUT_SECONDS = 150
@@ -173,14 +172,13 @@ async def ask(agent: str, prompt: str, schema: dict) -> dict:
     try:
         with TemporaryDirectory(prefix="agentelier-") as directory:
             args, data = _request(agent, prompt, schema, directory)
-            process = await asyncio.create_subprocess_exec(
+            process = await spawn(
                 *args,
                 cwd=directory,
                 env={**os.environ, "AGENT_RELAY_CHILD": "1"},
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
-                start_new_session=True,
             )
             # Keep draining both pipes during teardown, even if a tool inherited them.
             streams = asyncio.create_task(process.communicate(data.encode()))
@@ -189,8 +187,7 @@ async def ask(agent: str, prompt: str, schema: dict) -> dict:
                     asyncio.shield(streams), TIMEOUT_SECONDS
                 )
             except (TimeoutError, asyncio.CancelledError):
-                with suppress(ProcessLookupError):
-                    os.killpg(process.pid, signal.SIGKILL)
+                stop_group(process)
                 await streams
                 raise
     except TimeoutError:

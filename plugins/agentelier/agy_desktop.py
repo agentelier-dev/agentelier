@@ -3,7 +3,6 @@
 
 import asyncio
 import ctypes
-import fcntl
 import json
 import os
 import re
@@ -11,8 +10,11 @@ import socket
 import stat
 import struct
 import time
-from contextlib import contextmanager
+import sys
 from pathlib import Path
+
+from launchers import antigravity, start_app
+from runtime import launch_lock, require_private
 
 STARTUP_SECONDS = 20
 RESPONSE_SECONDS = 20
@@ -28,36 +30,12 @@ def state_root() -> Path:
     return root
 
 
-def require_private(path, kind):
-    info = path.lstat()
-    if not kind(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-        raise PermissionError("Expected a private Agentelier path")
-
-
 def packet_dir(packet_id: str) -> Path:
     if not re.fullmatch("[0-9a-f]{32}", packet_id):
         raise ValueError("Invalid packet ID")
     directory = state_root() / packet_id
     require_private(directory, stat.S_ISDIR)
     return directory
-
-
-@contextmanager
-def launch_lock(directory, deadline):
-    # Lock the stable directory inode, including while a receipt is created or removed.
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        while True:
-            try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise TimeoutError("Antigravity launch still in progress") from None
-                time.sleep(0.025)
-        yield
-    finally:
-        os.close(fd)
 
 
 def read_receipt(receipt):
@@ -110,6 +88,10 @@ def same_user(peer) -> bool:
 
 async def _connect(path):
     try:
+        if os.name == "nt":
+            from windows import connect_sidecar
+
+            return await asyncio.to_thread(connect_sidecar, path.parent)
         require_private(path, stat.S_ISSOCK)
         return await asyncio.open_unix_connection(str(path), limit=4096)
     except (FileNotFoundError, ConnectionRefusedError):
@@ -120,16 +102,17 @@ async def _ready(path):
     pair = await _connect(path)
     if pair:
         return pair
-    launcher = await asyncio.create_subprocess_exec(
-        "/usr/bin/open",
-        "-g",
-        "-b",
-        "com.google.antigravity",
-        stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL,
-    )
-    if await launcher.wait():
-        raise OSError("Antigravity did not launch")
+    if sys.platform == "darwin":
+        launcher = await asyncio.create_subprocess_exec(
+            *antigravity(),
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        if await launcher.wait():
+            raise OSError("Antigravity did not launch")
+    else:
+        await asyncio.to_thread(start_app, antigravity())
     while True:
         await asyncio.sleep(0.25)
         pair = await _connect(path)
@@ -156,7 +139,7 @@ async def open_agy(packet_id: str, *, retry_confirmed: bool = False) -> dict:
         return {"status": "invalid", "error": "Missing or unsafe desktop packet."}
 
     try:
-        reader, writer = await asyncio.wait_for(
+        connection = await asyncio.wait_for(
             _ready(directory.parent / SOCKET_NAME), STARTUP_SECONDS
         )
     except (OSError, asyncio.TimeoutError):
@@ -164,8 +147,10 @@ async def open_agy(packet_id: str, *, retry_confirmed: bool = False) -> dict:
 
     deadline = time.monotonic() + RESPONSE_SECONDS
     try:
-        if not same_user(writer.get_extra_info("socket")):
-            return {"status": "invalid", "error": "Unexpected sidecar owner."}
+        if os.name != "nt":
+            reader, writer = connection
+            if not same_user(writer.get_extra_info("socket")):
+                return {"status": "invalid", "error": "Unexpected sidecar owner."}
         if confirmed:
             # Keep the old reservation until connected. Other callers may have
             # replaced it in the meantime, so only clear the exact prior attempt.
@@ -179,8 +164,14 @@ async def open_agy(packet_id: str, *, retry_confirmed: bool = False) -> dict:
                         receipt.unlink()
             except (TimeoutError, FileNotFoundError):
                 pass
-        writer.write(packet_id.encode("ascii") + b"\n")
-        reply = await asyncio.wait_for(reader.readline(), RESPONSE_SECONDS)
+        if os.name == "nt":
+            connection.send_bytes(packet_id.encode("ascii"))
+            if not await asyncio.to_thread(connection.poll, RESPONSE_SECONDS):
+                raise TimeoutError
+            reply = connection.recv_bytes(4096)
+        else:
+            writer.write(packet_id.encode("ascii") + b"\n")
+            reply = await asyncio.wait_for(reader.readline(), RESPONSE_SECONDS)
         result = json.loads(reply)
         if isinstance(result, dict) and result.get("status") in (
             "spawned",
@@ -189,10 +180,13 @@ async def open_agy(packet_id: str, *, retry_confirmed: bool = False) -> dict:
             "invalid",
         ):
             return result
-    except (OSError, ValueError, asyncio.TimeoutError):
+    except (OSError, EOFError, ValueError, asyncio.TimeoutError):
         pass
     finally:
-        writer.close()
+        if os.name == "nt":
+            connection.close()
+        else:
+            writer.close()
     # The app can complete a launch and record its ID even if the socket closes.
     try:
         return await asyncio.to_thread(_cached_result, receipt, deadline) or UNCERTAIN

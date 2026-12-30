@@ -1,6 +1,6 @@
 {
   "name": "agentelier",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "author": {
     "name": "Agentelier"
   },
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude-plugin/session.py\"",
+            "command": "uv run --no-project --python \">=3.11\" python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/.claude-plugin/session.py\"",
             "timeout": 5
           }
         ]

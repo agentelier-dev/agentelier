@@ -33,6 +33,7 @@ class GrokDesktopTests(unittest.IsolatedAsyncioTestCase):
         )
         self.path = self.folder / "brief.json"
         write_json(self.path, self.brief)
+        self.enterContext(patch("launchers.sys.platform", "darwin"))
         self.run = self.enterContext(patch("grok_desktop.subprocess.run"))
 
     async def test_native_commands_keep_checkout_and_brief_out_of_the_prompt_link(self):
@@ -92,6 +93,9 @@ class GrokDesktopTests(unittest.IsolatedAsyncioTestCase):
         write_json(self.path, dict(self.brief, run_id=uuid4().hex))
         with self.assertRaises(ValueError):
             await open_grok(self.folder.name)
+        if os.name == "nt":
+            self.run.assert_not_called()
+            return
         self.path.chmod(0o644)
         with self.assertRaises(PermissionError):
             await open_grok(self.folder.name)

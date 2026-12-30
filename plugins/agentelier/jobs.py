@@ -2,7 +2,6 @@
 # ABOUTME: Stores private progress and results so a different session can pick up a review.
 
 import asyncio
-import fcntl
 import json
 import os
 import subprocess
@@ -14,6 +13,7 @@ from uuid import uuid4
 
 from agy_desktop import packet_dir, state_root
 from providers import ProviderError
+from runtime import file_lock
 
 
 def write_json(path: Path, data):
@@ -36,22 +36,19 @@ def progress(folder, report, **fields):
 def read_job(run_id):
     try:
         folder = packet_dir(run_id)
-        with (folder / "active").open("rb") as lock:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                stopped = True
-            except BlockingIOError:
-                stopped = False
-            report = read_json(folder / "report.json")
-            if report["status"] == "running" and stopped:
-                # We hold the job lock. Store the same failure for linked reports.
-                progress(
-                    folder,
-                    report,
-                    status="failed",
-                    error="Worker stopped without a final report.",
-                )
-            return report
+        try:
+            with file_lock(folder / "active"):
+                report = read_json(folder / "report.json")
+                if report["status"] == "running":
+                    progress(
+                        folder,
+                        report,
+                        status="failed",
+                        error="Worker stopped without a final report.",
+                    )
+                return report
+        except BlockingIOError:
+            return read_json(folder / "report.json")
     except FileNotFoundError:
         raise ValueError("Unknown Relay job ID.") from None
 
@@ -101,19 +98,22 @@ def launch(kind: str, agent: str, repo: str, *, host=None, label="", **options):
         log=str(folder / "job.log"),
     )
     write_json(folder / "report.json", report)
-    # Pass a locked descriptor to the child. No PID inference or lifetime tie to stdio.
-    with (folder / "active").open("xb") as lock, (folder / "job.log").open("xb") as log:
-        os.fchmod(lock.fileno(), 0o600)
-        os.fchmod(log.fileno(), 0o600)
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    # Inherit the empty locked file as stdin. The child retains the lock even
+    # after this MCP process exits, without passing a PID or a Unix-only fd list.
+    with (
+        file_lock(folder / "active", create=True) as lock,
+        (folder / "job.log").open("xb") as log,
+    ):
+        if os.name != "nt":
+            os.fchmod(log.fileno(), 0o600)
         job = subprocess.Popen(
             [sys.executable, "-u", str(Path(__file__).resolve()), folder.name],
             cwd=Path(__file__).parent,
-            stdin=subprocess.DEVNULL,
+            stdin=lock,
             stdout=log,
             stderr=subprocess.STDOUT,
-            start_new_session=True,
-            pass_fds=(lock.fileno(),),
+            start_new_session=os.name != "nt",
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
         )
         threading.Thread(target=job.wait, daemon=True).start()

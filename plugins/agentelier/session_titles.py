@@ -6,7 +6,8 @@ from contextlib import ExitStack
 from pathlib import Path
 from uuid import UUID
 
-from agy_desktop import launch_lock, state_root
+from agy_desktop import state_root
+from runtime import launch_lock
 from codex_server import codex_server
 
 

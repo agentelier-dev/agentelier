@@ -2,11 +2,12 @@
 # ABOUTME: Coordinates in-memory discussions and durable worktree and handover jobs.
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["mcp>=1.30.0,<2", "pydantic>=2.12,<3", "claude-agent-sdk>=0.2.205,<0.3"]
+# dependencies = ["mcp>=1.30.0,<2", "pydantic>=2.12,<3", "claude-agent-sdk>=0.2.205,<0.3", "pywin32>=312; sys_platform == 'win32'"]
 # ///
 
 import asyncio
 import os
+import sys
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
@@ -329,4 +330,9 @@ async def cancel(run_id: str) -> dict:
 
 if __name__ == "__main__":
     if os.getenv("AGENT_RELAY_CHILD") != "1":
-        mcp.run()
+        if sys.argv[1:] == ["--sidecar"]:
+            from sidecars.relay.listen import serve
+
+            serve()
+        else:
+            mcp.run()

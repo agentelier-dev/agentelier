@@ -406,6 +406,7 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
 
 
 class LaunchTests(unittest.IsolatedAsyncioTestCase):
+    @unittest.skipIf(os.name == "nt", "Unix pseudo-terminal")
     async def test_claude_desktop_receives_a_terminal(self):
         async def launch(*args, **kwargs):
             self.assertTrue(os.isatty(kwargs["stdin"]))
@@ -425,6 +426,7 @@ class LaunchTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(result["status"], "open_requested")
 
+    @unittest.skipIf(os.name == "nt", "Unix URI launcher")
     async def test_desktop_request_is_distinct_from_verified_delivery(self):
         session = str(uuid4())
         repo = Path("/workspace")

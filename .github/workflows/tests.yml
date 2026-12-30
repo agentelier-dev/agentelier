@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -32,7 +32,9 @@ jobs:
           uvx --from ruff==0.12.4 ruff check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
           uvx --from ruff==0.12.4 ruff format --check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
       - name: Run unit tests with the server lockfile
+        shell: bash
         env:
+          PYTHONUTF8: "1"
           PYTHONPATH: plugins/agentelier
         run: |
           mkdir -p .local

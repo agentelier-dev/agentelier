@@ -1,7 +1,6 @@
 # ABOUTME: Accepts explicit same-user requests inside the Antigravity App sidecar.
 # ABOUTME: Reserves each packet once before launching its native agent conversation.
 
-import fcntl
 import json
 import os
 import socketserver
@@ -18,13 +17,14 @@ from agy_desktop import (
     RESPONSE_SECONDS,
     SOCKET_NAME,
     UNCERTAIN,
-    launch_lock,
     packet_dir,
     read_receipt,
-    require_private,
     same_user,
     state_root,
 )  # noqa: E402
+
+
+from runtime import launch_lock, require_private  # noqa: E402
 
 
 def launch(prompt, title=None):
@@ -89,10 +89,10 @@ def dispatch(packet_id):
             # An interrupted launch leaves a reservation, even if no reply was saved.
             with os.fdopen(descriptor, "w") as stream:
                 result = launch(prompt, title)
-                if result["status"] == "unavailable":
-                    receipt.unlink()
-                else:
+                if result["status"] != "unavailable":
                     json.dump(result, stream)
+            if result["status"] == "unavailable":
+                receipt.unlink()
             return result
     except TimeoutError:
         return UNCERTAIN
@@ -121,6 +121,13 @@ class Request(socketserver.StreamRequestHandler):
 
 
 def serve():
+    if os.name == "nt":
+        from windows import serve_sidecar
+
+        serve_sidecar(state_root(), dispatch)
+        return
+    import fcntl
+
     os.umask(0o077)
     root = state_root()
     path = root / SOCKET_NAME

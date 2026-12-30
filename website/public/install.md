@@ -1,12 +1,13 @@
 # Install Agentelier
 
-These instructions are for a coding agent with local shell access on macOS. The official repository is [agentelier-dev/agentelier](https://github.com/agentelier-dev/agentelier). Install the native plugin so the three skills, local MCP server and client hooks work together.
+These instructions are for a coding agent with local shell access on macOS, Linux or Windows x64. The official repository is [agentelier-dev/agentelier](https://github.com/agentelier-dev/agentelier). Install the native plugin so the three skills, local MCP server and client hooks work together.
 
 ## Choose the target
 
 - If the user asked to install, run the steps yourself. If they only asked about setup, explain it.
 - Use the app running this chat unless the user named other targets. Install only in the requested clients. Ask which one if you cannot identify the host. A browser-only chat needs a local coding session.
 - Check Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the requested client on `PATH`. Grok Build Desktop uses its own installer and can be set up without the Grok CLI. Report missing prerequisites. Keep normal approvals enabled. Leave sign-in and permission prompts to the user.
+- On Windows, use native Git, uv and Python 3.13 in PowerShell. Keep all clients and the workspace in the same environment. On Linux, check for a graphical session before offering to open desktop chats. [Platform details](https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#platform-support).
 - Run the relevant checks below before and after installation. If Agentelier is already enabled with Lead, Relay and Handover, skip installation. Reuse the official marketplace if present. For older versions or the Agent Relay preview, follow [the update steps](https://github.com/agentelier-dev/agentelier/blob/main/GUIDE.md#updating-and-removing). Preserve other plugins and local edits.
 
 ## Codex
@@ -44,8 +45,8 @@ cd agentelier
 
 Run only the installer for the requested app, from the checkout root.
 
-- **Antigravity** — Run `python3 scripts/install_agy.py`, then `agy plugin list --json`. Check the three skills and the `relay` server. Desktop can still require **Plugins → Installed → Agentelier → Enable** and approval for `relay_context`.
-- **Grok Build Desktop** — Run `python3 scripts/install_grok.py`. Check for all three skills in `~/.cursor/plugins/local/agentelier-grok/skills/`. After reload, check **Customize → Manage installed plugins → Agentelier Grok**. An imported Claude plugin can appear separately.
+- **Antigravity** — Run `uv run --no-project --python 3.13 python -X utf8 scripts/install_agy.py`, then `agy plugin list --json`. Check the three skills and the `relay` server. Desktop can still require **Plugins → Installed → Agentelier → Enable** and approval for `relay_context`.
+- **Grok Build Desktop** — Run `uv run --no-project --python 3.13 python -X utf8 scripts/install_grok.py`. Check for all three skills in `~/.cursor/plugins/local/agentelier-grok/skills/`. After reload, check **Customize → Manage installed plugins → Agentelier Grok**. An imported Claude plugin can appear separately.
 
 ## Grok CLI
 

@@ -19,7 +19,7 @@ For every `running` result, call `check` with its `id` as `run_id` until the sta
 
 For a second opinion or text-only deliverable, use `delegate(agent, task)`. These peers start in empty directories. For either kind of assignment, attach an optional `agreement_id` to include the agreed proposal.
 
-For actual edits and testing, use one `worktree` call per independent task. Supply your provider as `host`, the destination `agent`, a short recognizable project or task `label` (up to 60 characters), absolute trusted Git root as `repo`, scoped `task`, and `tests` as argument arrays such as `[["python3","-m","unittest","-v"]]`. Each worker starts at committed HEAD. Describe any essential uncommitted context explicitly.
+For actual edits and testing, use one `worktree` call per independent task. Supply your provider as `host`, the destination `agent`, a short recognizable project or task `label` (up to 60 characters), absolute trusted Git root as `repo`, scoped `task`, and `tests` as argument arrays such as `[["python3","-m","unittest","-v"]]`. Use an executable available in the worker checkout. On Windows prefer native executables or an explicit interpreter, for example `["py","-3.13","-m","unittest"]`. Each worker starts at committed HEAD. Describe any essential uncommitted context explicitly.
 
 Workers run noninteractively and can edit their checkout without a prompt for each change. Choose only authorized project test commands. Relay runs them locally, including code changed by the worker, outside the worker's sandbox. Review the commands before delegating.
 

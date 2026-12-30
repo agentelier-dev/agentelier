@@ -4,7 +4,7 @@
     "preToolUse": [
       {
         "matcher": "^MCP:handover$",
-        "command": "python3 ./grok/desktop_hook.py"
+        "command": "uv run --no-project --python \">=3.11\" python -X utf8 ./grok/desktop_hook.py"
       }
     ]
   }

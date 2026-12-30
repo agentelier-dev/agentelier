@@ -35,7 +35,7 @@ CODEX = {
         "text": json.dumps(ANSWER),
     },
 }
-SPAWN = asyncio.create_subprocess_exec
+SPAWN = providers.spawn
 
 
 def lines(*records):
@@ -86,7 +86,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                 **kwargs,
             )
 
-        with patch("providers.asyncio.create_subprocess_exec", side_effect=substitute):
+        with patch("providers.spawn", side_effect=substitute):
             return await providers.ask(agent, PROMPT, SCHEMA)
 
     async def test_native_results(self):
@@ -147,7 +147,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(PROMPT, str(caught.exception))
 
     async def test_unknown_provider_and_recursion_do_not_launch(self):
-        with patch("providers.asyncio.create_subprocess_exec") as spawn:
+        with patch("providers.spawn") as spawn:
             with self.assertRaises(providers.ProviderError):
                 await providers.ask("sh", PROMPT, SCHEMA)
             with (
@@ -166,7 +166,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                 self.child = await SPAWN(
                     sys.executable,
                     "-c",
-                    "import os, time\nos.fork()\ntime.sleep(5)",
+                    "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c','import time; time.sleep(5)']); time.sleep(5)",
                     **kwargs,
                 )
                 launched.set()
@@ -175,7 +175,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             with (
                 self.subTest(cancel=cancel),
                 patch(
-                    "providers.asyncio.create_subprocess_exec",
+                    "providers.spawn",
                     side_effect=sleeping_child,
                 ),
                 patch.object(providers, "TIMEOUT_SECONDS", 0.2),

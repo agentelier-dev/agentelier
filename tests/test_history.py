@@ -154,6 +154,9 @@ class HistoryTests(unittest.IsolatedAsyncioTestCase):
         )
 
     def codex(self, cwd, *responses):
+        self.enterContext(
+            patch("codex_server.command", side_effect=lambda *args: list(args))
+        )
         proc = Mock()
         proc.wait = AsyncMock()
         proc.stdin.drain = AsyncMock()
