@@ -24,6 +24,24 @@ def stream(*items):
     return b"\n".join(json.dumps(item).encode() for item in items)
 
 
+class CopilotMarketplaceTests(unittest.TestCase):
+    def test_native_catalog_resolves_each_edition_at_its_packaged_version(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = json.loads((root / ".github/plugin/marketplace.json").read_bytes())
+        self.assertEqual(catalog["name"], "agentelier")
+        self.assertCountEqual(
+            [entry["name"] for entry in catalog["plugins"]],
+            ["agentelier", "agentelier-lead"],
+        )
+        for entry in catalog["plugins"]:
+            with self.subTest(plugin=entry["name"]):
+                folder = (root / entry["source"]).resolve()
+                self.assertTrue(folder.is_relative_to(root / "plugins"))
+                manifest = json.loads((folder / "plugin.json").read_bytes())
+                self.assertEqual(entry["name"], manifest["name"])
+                self.assertEqual(entry["version"], manifest["version"])
+
+
 class CopilotTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.home = Path(self.enterContext(TemporaryDirectory())).resolve()

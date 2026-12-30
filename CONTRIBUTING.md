@@ -17,6 +17,8 @@ uvx --from ruff==0.12.4 ruff format --check plugins scripts tests plugins/agente
 
 Tests stub the paid providers. They exercise real Git worktrees, local subprocesses, Unix sockets and Windows named pipes. Desktop launch tests use stand-ins. If you change server dependencies, run `uv lock --script plugins/agentelier/server.py` and include the updated lockfile.
 
+Copilot reads [its native catalog](.github/plugin/marketplace.json) before the Claude catalog. Update the matching entry when bumping either plugin version. To check discovery from a clean Copilot profile, run `copilot plugin marketplace add .` at the repository root, then `copilot plugin marketplace browse agentelier --json`.
+
 For changes to the plugin manifests, use the relevant client validators when available.
 
 ```sh

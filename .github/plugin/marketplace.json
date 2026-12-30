@@ -1,0 +1,25 @@
+{
+  "name": "agentelier",
+  "owner": {"name": "Timo Bejan"},
+  "metadata": {
+    "description": "Use your coding subscriptions together in Copilot or install Lead by itself."
+  },
+  "plugins": [
+    {
+      "name": "agentelier",
+      "source": "./plugins/agentelier",
+      "version": "0.9.0",
+      "description": "Lead, Relay and Handover. Discuss a plan, test changes in Git worktrees and hand off tasks between Copilot, Codex, Claude Code, Antigravity and Grok Build.",
+      "homepage": "https://agentelier.dev",
+      "license": "MIT"
+    },
+    {
+      "name": "agentelier-lead",
+      "source": "./plugins/agentelier-lead",
+      "version": "1.0.2",
+      "description": "Lead only. Split a task among Copilot subagents, track progress and verify the combined result within Copilot. The full plugin already includes this skill.",
+      "homepage": "https://agentelier.dev",
+      "license": "MIT"
+    }
+  ]
+}
