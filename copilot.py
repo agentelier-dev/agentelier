@@ -2,14 +2,23 @@
 
 import glob
 import json
+import os
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from launchers import local_environment
 
-def environment(env: dict) -> dict:
-    # Never inherit a host's auto-approval or load the relay recursively.
+
+def environment() -> dict:
+    """Use native sign-in without inheriting shell credentials or provider overrides."""
+    settings = local_environment()
+    if path := os.getenv("COPILOT_HOME"):
+        settings["COPILOT_HOME"] = path
+    if path := os.getenv("GH_CONFIG_DIR"):
+        settings["GH_CONFIG_DIR"] = path
     return {
-        **env,
+        **settings,
+        "AGENT_RELAY_CHILD": "1",
         "COPILOT_ALLOW_ALL": "false",
         "COPILOT_ASSISTED_APPROVAL": "false",
         "COPILOT_PLUGIN_DIR_ONLY": "true",

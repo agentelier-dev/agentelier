@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 
 
-def desktop_environment():
+def local_environment():
     """Keep local paths and the display without forwarding shell credentials or remote routing."""
     settings = {
         "HOME": os.getenv("HOME"),
@@ -22,8 +22,6 @@ def desktop_environment():
         "TEMP": os.getenv("TEMP"),
         "TMP": os.getenv("TMP"),
         "TMPDIR": os.getenv("TMPDIR"),
-        "GROK_HOME": os.getenv("GROK_HOME"),
-        "CURSOR_DATA_DIR": os.getenv("CURSOR_DATA_DIR"),
         "APPDATA": os.getenv("APPDATA"),
         "LOCALAPPDATA": os.getenv("LOCALAPPDATA"),
         "PROGRAMDATA": os.getenv("PROGRAMDATA"),
@@ -47,6 +45,15 @@ def desktop_environment():
         "XDG_STATE_HOME": os.getenv("XDG_STATE_HOME"),
     }
     return {name: value for name, value in settings.items() if value is not None}
+
+
+def desktop_environment():
+    settings = local_environment()
+    if path := os.getenv("GROK_HOME"):
+        settings["GROK_HOME"] = path
+    if path := os.getenv("CURSOR_DATA_DIR"):
+        settings["CURSOR_DATA_DIR"] = path
+    return settings
 
 
 def application(override, *binaries):
