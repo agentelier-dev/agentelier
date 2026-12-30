@@ -3,6 +3,8 @@
 import os
 import shutil
 import sys
+import subprocess
+import threading
 from pathlib import Path
 
 
@@ -31,6 +33,28 @@ def application(name, *binaries):
         if path := shutil.which(binary):
             return path
     return binaries[0]
+
+
+def start_app(args, *, env=None):
+    """Some desktop executables stay alive for the lifetime of the app."""
+    if os.name == "nt":
+        from windows import command
+
+        args = command(*args)
+    process = subprocess.Popen(
+        args,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=os.name != "nt",
+    )
+    try:
+        if process.wait(timeout=1):
+            raise OSError("Desktop launcher rejected the request")
+    except subprocess.TimeoutExpired:
+        # Keep the application running even after the job returns its report.
+        threading.Thread(target=process.wait, daemon=True).start()
 
 
 def antigravity():

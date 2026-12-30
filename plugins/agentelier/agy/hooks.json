@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --no-project --python 3.13 python -X utf8 ./agy_handover.py",
+            "command": "uv run --no-project --python \">=3.11\" python -X utf8 ./agy_handover.py",
             "timeout": 5
           }
         ]

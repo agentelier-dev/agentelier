@@ -4,13 +4,14 @@
 import asyncio
 import os
 import stat
+import sys
 import subprocess
 from pathlib import Path
 from urllib.parse import quote
 
 from agy_desktop import packet_dir
 from runtime import require_private
-from launchers import grok
+from launchers import grok, start_app
 from jobs import read_json
 
 
@@ -38,6 +39,9 @@ step, then wait. No other tools or edits this turn."""
     # The standalone Agents Window can ignore the requested folder and reuse its last chat.
     for args in grok(repo, url):
         try:
+            if sys.platform != "darwin":
+                await asyncio.to_thread(start_app, args, env=env)
+                continue
             await asyncio.to_thread(
                 subprocess.run,
                 args,

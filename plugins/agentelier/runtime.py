@@ -7,7 +7,7 @@ import stat
 import subprocess
 import sys
 import time
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 
 if os.name == "nt":
@@ -46,36 +46,24 @@ def file_lock(path, *, create=False):
 @contextmanager
 def launch_lock(directory, deadline):
     # Keep the same stable lock even while a launch receipt is replaced.
-    if os.name == "nt":
-
-        def acquire():
-            return windows.exclusive_file(directory / "launch.lock", None)
-    else:
-
-        def acquire():
+    with ExitStack() as stack:
+        if os.name != "nt":
             fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            stack.callback(os.close, fd)
+        while True:
             try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BaseException:
-                os.close(fd)
-                raise
-            return fd
-
-    while True:
-        try:
-            lock = acquire()
-            break
-        except BlockingIOError:
-            if time.monotonic() >= deadline:
-                raise TimeoutError("Desktop launch still in progress") from None
-            time.sleep(0.025)
-    try:
+                if os.name == "nt":
+                    stack.enter_context(
+                        windows.exclusive_file(directory / "launch.lock", None)
+                    )
+                else:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Desktop launch still in progress") from None
+                time.sleep(0.025)
         yield
-    finally:
-        if os.name == "nt":
-            lock.close()
-        else:
-            os.close(lock)
 
 
 def command(*args):

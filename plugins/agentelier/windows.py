@@ -53,17 +53,18 @@ def check_access(path):
 
 
 def exclusive_file(path, create):
+    disposition = {
+        None: win32con.OPEN_ALWAYS,
+        True: win32con.CREATE_NEW,
+        False: win32con.OPEN_EXISTING,
+    }[create]
     try:
         handle = win32file.CreateFile(
             str(path),
             win32con.GENERIC_READ,
             0,
             None,
-            win32con.OPEN_ALWAYS
-            if create is None
-            else win32con.CREATE_NEW
-            if create
-            else win32con.OPEN_EXISTING,
+            disposition,
             win32con.FILE_ATTRIBUTE_NORMAL,
             None,
         )

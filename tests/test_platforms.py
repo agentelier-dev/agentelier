@@ -92,6 +92,14 @@ print(report['id'],flush=True)"""
                 )
                 self.assertEqual(second, ["My Grok", "--open-url", "cursor://example"])
 
+    def test_persistent_window_outlives_the_launch_request(self):
+        with patch("launchers.subprocess.Popen") as popen:
+            process = popen.return_value
+            process.wait.side_effect = [subprocess.TimeoutExpired("app", 1), 0]
+            launchers.start_app([sys.executable])
+            process.kill.assert_not_called()
+            process.terminate.assert_not_called()
+
     async def test_windows_requests_existing_sessions(self):
         with (
             patch.object(sys, "platform", "win32"),
@@ -169,6 +177,8 @@ print(report['id'],flush=True)"""
 import sys
 def launch(prompt,title):
     assert prompt=='Brief' and title=='Test'
+    assert not getattr(launch, 'called', False)
+    launch.called = True
     return {'status':'spawned','session_id':sys.argv[1]}
 listen.launch=launch
 listen.serve()
@@ -181,7 +191,10 @@ listen.serve()
                     while not (folder.parent / "agy-pipe.json").exists():
                         self.assertIsNone(proc.poll())
                         await asyncio.sleep(0.05)
-                result = await agy_desktop.open_agy(folder.name)
+                result, duplicate = await asyncio.gather(
+                    agy_desktop.open_agy(folder.name), agy_desktop.open_agy(folder.name)
+                )
+                self.assertEqual(result, duplicate)
                 self.assertEqual(
                     result, {"status": "spawned", "session_id": self.session}
                 )

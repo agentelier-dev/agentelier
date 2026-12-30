@@ -13,7 +13,7 @@ import time
 import sys
 from pathlib import Path
 
-from launchers import antigravity
+from launchers import antigravity, start_app
 from runtime import launch_lock, require_private
 
 STARTUP_SECONDS = 20
@@ -102,15 +102,17 @@ async def _ready(path):
     pair = await _connect(path)
     if pair:
         return pair
-    launcher = await asyncio.create_subprocess_exec(
-        *antigravity(),
-        stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL,
-    )
-    # On Linux and Windows the launcher can be the app itself.
-    if sys.platform == "darwin" and await launcher.wait():
-        raise OSError("Antigravity did not launch")
+    if sys.platform == "darwin":
+        launcher = await asyncio.create_subprocess_exec(
+            *antigravity(),
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        if await launcher.wait():
+            raise OSError("Antigravity did not launch")
+    else:
+        await asyncio.to_thread(start_app, antigravity())
     while True:
         await asyncio.sleep(0.25)
         pair = await _connect(path)
