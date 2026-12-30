@@ -2,7 +2,6 @@
 # ABOUTME: Keeps project details out of the URL and requires the user to confirm the prompt.
 
 import asyncio
-import os
 import stat
 import sys
 import subprocess
@@ -11,7 +10,7 @@ from urllib.parse import quote
 
 from agy_desktop import packet_dir
 from runtime import require_private
-from launchers import grok, start_app
+from launchers import desktop_environment, grok, start_app
 from jobs import read_json
 
 
@@ -33,9 +32,7 @@ matches this checkout. Report any mismatch or briefly acknowledge the state and 
 step, then wait. No other tools or edits this turn."""
     url = "cursor://anysphere.cursor-deeplink/prompt?text=" + quote(prompt, safe="")
     result = dict(workspace=str(repo), prompt=prompt, suggested_title=title or heading)
-    env = os.environ.copy()
-    # The bundled launcher may otherwise dispatch to an unrelated remote shell.
-    env.pop("VSCODE_IPC_HOOK_CLI", None)
+    env = desktop_environment()
     # The standalone Agents Window can ignore the requested folder and reuse its last chat.
     for args in grok(repo, url):
         try:

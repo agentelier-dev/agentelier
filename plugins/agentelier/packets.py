@@ -87,19 +87,18 @@ def publish(folder, context, messages, highlights=None):
         workspace=context["workspace"],
         summary=context["summary"],
         next_steps=context["next_steps"],
-        highlights=excerpts(messages, highlights),
-        message_count=len(messages),
-        history=links["history"],
+        highlights=excerpts(messages, highlights) if messages is not None else [],
+        message_count=len(messages) if messages is not None else 0,
         context=links["context"],
     )
     if checkout := context.get("checkout"):
         brief.update(branch=checkout.get("branch"), head=checkout.get("head"))
     if previous := context.get("previous"):
         brief["previous_id"] = previous["run_id"]
-    context.update(
-        history=links["history"], brief=links["brief"], message_count=len(messages)
-    )
-    write_json(folder / "history.json", messages)
+    context.update(brief=links["brief"], message_count=brief["message_count"])
+    if messages is not None:
+        context["history"] = brief["history"] = links["history"]
+        write_json(folder / "history.json", messages)
     write_json(folder / "context.json", context)
     write_json(folder / "brief.json", brief)
     return brief

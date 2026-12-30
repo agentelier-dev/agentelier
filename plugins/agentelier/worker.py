@@ -6,6 +6,7 @@ import json
 import os
 import re
 from pathlib import Path
+from process_env import agent_environment
 from runtime import spawn, stop_group
 from uuid import UUID
 
@@ -179,7 +180,7 @@ async def run_agent(
             child = await spawn(
                 *command,
                 cwd=repo,
-                env={**os.environ, "AGENT_RELAY_CHILD": "1"},
+                env=agent_environment(),
                 stdin=asyncio.subprocess.PIPE,
                 # Grok's raw JSON includes private reasoning and an aggregate text stream.
                 stdout=asyncio.subprocess.PIPE if agent == "grok" else output,
