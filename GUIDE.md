@@ -71,7 +71,7 @@ In a new local session, try “Use Relay to discuss with Codex how to round retr
 
 #### Antigravity
 
-The [latest release](https://github.com/agentelier-dev/agentelier/releases/latest) includes a native `agentelier-antigravity.zip`. Unzip it into an empty folder and run `agy plugin install <folder>` with the path that contains `plugin.json`. To install from source instead, run these commands.
+On macOS and Linux, the desktop app can have a different `PATH` from your terminal. Use the installer below to save the locations of `uv` and your coding tools in Agentelier’s local configuration. Rerun it if you move a tool or install another client.
 
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git
@@ -79,7 +79,9 @@ cd agentelier
 uv run --no-project --python 3.13 python -X utf8 scripts/install_agy.py
 ```
 
-Check **Antigravity Desktop → Plugins → Installed → Agentelier**. If it shows **Disabled**, choose **Enable** and review the `agentelier_relay/relay_context` permission for reading handover briefs and linked history. The CLI can show `enabled: true` while Desktop is still disabled.
+Open **Plugins → Installed → Agentelier** in Antigravity Desktop. If disabled, choose **Enable** and review the `agentelier_relay/relay_context` permission for reading handover briefs and linked history. Check **MCP** for the relay tools and **Automations → Agentelier** for a running handover listener. The CLI can show `enabled: true` even when Desktop cannot start the server.
+
+If the desktop app already finds `uv` and the coding CLIs, you can also unzip [the portable Antigravity package](https://github.com/agentelier-dev/agentelier/releases/latest/download/agentelier-antigravity.zip) into an empty folder and run `agy plugin install <folder>`. Use the folder containing `plugin.json`.
 
 #### Grok Build
 
