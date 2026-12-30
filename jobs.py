@@ -54,7 +54,13 @@ def read_job(run_id):
         raise ValueError("Unknown Relay job ID.") from None
 
 
-PROVIDERS = {"claude": "Claude", "codex": "Codex", "agy": "AGY", "grok": "Grok Build"}
+PROVIDERS = {
+    "claude": "Claude",
+    "codex": "Codex",
+    "agy": "AGY",
+    "grok": "Grok Build",
+    "copilot": "Copilot",
+}
 
 
 def session_title(kind, target, origin, host=None, label=""):

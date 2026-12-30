@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from providers import ask
 
-Agent = Literal["codex", "claude", "agy", "grok"]
+Agent = Literal["codex", "claude", "agy", "grok", "copilot"]
 Action = Literal["agree", "revise", "blocked"]
 
 

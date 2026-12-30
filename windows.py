@@ -92,6 +92,7 @@ def command(name, *args, cwd=None):
         package = {
             "codex": "@openai/codex",
             "claude": "@anthropic-ai/claude-code",
+            "copilot": "@github/copilot",
             "npm": "npm",
             "npx": "npm",
             "pnpm": "pnpm",

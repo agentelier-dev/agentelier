@@ -11,7 +11,7 @@ import server
 from agy_desktop import packet_dir
 from packets import SECTIONS
 
-Destination = Literal["codex", "agy", "grok"]
+Destination = Literal["codex", "agy", "grok", "copilot"]
 relay = FastMCP("Agentelier", log_level="WARNING")
 
 
@@ -37,7 +37,7 @@ async def handover(
     next_steps: str,
     label: str = "",
 ) -> dict:
-    """Open a user-requested transfer in another desktop app. Share the supplied brief, exact checkout and session reference. Grok Build needs confirmation. Poll check for the result."""
+    """Open a user-requested transfer in another desktop app. Share the supplied brief, exact checkout and session reference. Grok Build and GitHub Copilot need confirmation. Poll check for the result."""
     return await _send(
         server.handover, agent, repo, source_session, summary, next_steps, label
     )

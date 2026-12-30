@@ -244,13 +244,21 @@ def check_checkout(tree, expected, base):
 
 def worker_prompt(report, assignment):
     title = report.get("title")
-    inspection = (
-        "Use read-only shell commands such as ls, rg and cat inside this checkout to find "
-        "and read relevant files, including project instructions. Use apply_patch for edits."
-        if report["agent"] == "codex"
-        else "Use built-in file listing, search, read, and edit tools. Reserve the terminal "
-        "for the exact test commands below."
-    )
+    if report["agent"] == "copilot":
+        inspection = (
+            "Use the built-in file tools (including apply_patch or edit) in this checkout. "
+            "Relay runs the supplied tests after your turn. Leave all execution to Relay."
+        )
+    elif report["agent"] == "codex":
+        inspection = (
+            "Use read-only shell commands such as ls, rg and cat inside this checkout to find "
+            "and read relevant files, including project instructions. Use apply_patch for edits."
+        )
+    else:
+        inspection = (
+            "Use built-in file listing, search, read, and edit tools. Reserve the terminal "
+            "for the exact test commands below."
+        )
     prompt = f"""Implement the assignment in this Git worktree. Read applicable project instructions.
 {inspection}
 Avoid command wrappers and chaining commands.
@@ -262,10 +270,9 @@ Respect the original scope. The following JSON provides the assignment, decision
     if title:
         prompt = title + "\n" + prompt
     if "failed_tests" in assignment:
-        prompt += (
-            "The previous edits are in this checkout. Reproduce the failed tests "
-            "(numbered from 1), fix the cause and rerun the supplied tests.\n"
-        )
+        prompt += "The previous edits are in this checkout. Fix the cause of the failed tests (numbered from 1).\n"
+        if report["agent"] != "copilot":
+            prompt += "Reproduce the failures and rerun the supplied tests.\n"
     return prompt + json.dumps(assignment, ensure_ascii=False)
 
 
@@ -277,7 +284,8 @@ async def run_attempt(folder, report, prompt, tests):
     branch = report["branch"]
     progress(folder, report, stage="editing", tests=[])
     try:
-        session, result = await run_agent(agent, tree, prompt, folder, tests)
+        options = {"title": report.get("title")} if agent == "copilot" else {}
+        session, result = await run_agent(agent, tree, prompt, folder, tests, **options)
         progress(folder, report, stage="review", session_id=session, summary=result)
         remember(folder, agent, session)
         if report.get("title") and agent in ("codex", "claude"):
