@@ -116,6 +116,48 @@ print(report['id'],flush=True)"""
                 "unavailable",
             )
 
+    @unittest.skipUnless(os.name == "nt", "Windows state permissions")
+    def test_windows_rejects_shared_state(self):
+        import stat
+        import win32con
+        import win32security as security
+
+        state = agy_desktop.state_root()
+        runtime.require_private(state, stat.S_ISDIR)
+        flags = security.DACL_SECURITY_INFORMATION
+        descriptor = security.GetFileSecurity(str(state), flags)
+        acl = descriptor.GetSecurityDescriptorDacl()
+        acl.AddAccessAllowedAce(
+            security.ACL_REVISION,
+            win32con.GENERIC_READ,
+            security.CreateWellKnownSid(security.WinWorldSid),
+        )
+        descriptor.SetSecurityDescriptorDacl(True, acl, False)
+        security.SetFileSecurity(str(state), flags, descriptor)
+        with self.assertRaises(PermissionError):
+            runtime.require_private(state, stat.S_ISDIR)
+
+    @unittest.skipUnless(os.name == "nt", "Windows npm launcher")
+    def test_windows_does_not_pass_command_arguments_through_cmd(self):
+        root = self.repo / "node_modules/@openai/codex"
+        root.mkdir(parents=True)
+        (root / "package.json").write_text(json.dumps({"bin": {"codex": "index.js"}}))
+        (root / "index.js").touch()
+        for name in ("node.exe", "codex.cmd", "other.bat"):
+            (self.repo / name).touch()
+        argument = 'A & B | %PATH% "quoted"'
+        with patch.dict(os.environ, PATH=str(self.repo)):
+            self.assertEqual(
+                runtime.command("codex", argument),
+                [
+                    str(self.repo / "node.exe"),
+                    str(root / "index.js"),
+                    argument,
+                ],
+            )
+            with self.assertRaises(OSError):
+                runtime.command("other.bat", argument)
+
     @unittest.skipUnless(os.name == "nt", "Windows private named pipe")
     async def test_windows_sidecar_reserves_a_single_launch(self):
         folder = agy_desktop.state_root() / uuid4().hex

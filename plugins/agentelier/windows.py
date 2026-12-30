@@ -24,14 +24,20 @@ def check_access(path):
             win32security.OWNER_SECURITY_INFORMATION
             | win32security.DACL_SECURITY_INFORMATION,
         )
-        with win32security.OpenProcessToken(
+        token = win32security.OpenProcessToken(
             win32api.GetCurrentProcess(), win32con.TOKEN_QUERY
-        ) as token:
+        )
+        try:
             user = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+        finally:
+            token.Close()
         sid = win32security.ConvertSidToStringSid
         allowed = {sid(user), "S-1-5-18", "S-1-5-32-544"}
         acl = descriptor.GetSecurityDescriptorDacl()
         if acl is not None and sid(descriptor.GetSecurityDescriptorOwner()) in allowed:
+            # Python uses OWNER RIGHTS for mode 0700. Only trust it after
+            # verifying the actual owner above.
+            allowed.add("S-1-3-4")
             for index in range(acl.GetAceCount()):
                 header, _, *rest = acl.GetAce(index)
                 if (
@@ -107,7 +113,7 @@ def command(name, *args, cwd=None):
 
 def supervise(argv):
     # Join before spawning, so even a short-lived child cannot escape cleanup.
-    job = win32job.CreateJobObject(None, None)
+    job = win32job.CreateJobObject(None, os.urandom(16).hex())
     kind = win32job.JobObjectExtendedLimitInformation
     limits = win32job.QueryInformationJobObject(job, kind)
     limits["BasicLimitInformation"]["LimitFlags"] |= (
