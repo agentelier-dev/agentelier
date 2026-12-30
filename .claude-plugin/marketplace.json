@@ -1,6 +1,9 @@
 {
   "name": "agentelier",
-  "owner": {"name": "Agentelier"},
-  "metadata": {"description": "Local tools for collaboration between Codex, Claude Code, AGY and Grok Build."},
-  "plugins": [{"name": "agentelier", "source": "./plugins/agentelier"}]
+  "owner": {"name": "Timo Bejan"},
+  "metadata": {"description": "Coordinate coding agents across apps or use standalone Lead in one chat."},
+  "plugins": [
+    {"name": "agentelier", "source": "./plugins/agentelier"},
+    {"name": "agentelier-lead", "source": "./plugins/agentelier-lead"}
+  ]
 }
