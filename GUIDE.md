@@ -2,7 +2,7 @@
 
 ## Install
 
-Paste this into a local Codex, Claude Code, Antigravity or Grok Build chat on your Mac.
+Paste this into a local Codex, Claude Code, Antigravity or Grok Build chat on macOS, Linux or Windows.
 
 ```text
 Install this plugin from https://agentelier.dev/install.md
@@ -12,12 +12,20 @@ Your agent checks prerequisites, installs the plugin in the current app and veri
 
 Open a fresh chat and look for **Lead**, **Relay** and **Handover**. [Try a task](#try-it) or [read the instructions your agent follows](website/public/install.md).
 
+### Platform support
+
+Discussions, Git worktrees and offline handover drafts run locally. Use one OS and user account for the checkout, plugin and signed-in CLIs. Windows and WSL have separate session histories.
+
+- **Windows x64** — Use native Git for Windows and `uv` in PowerShell. Use Python 3.13 (`uv python install 3.13`) and keep your profile on a volume with Windows file permissions.
+- **Linux** — Terminal work can run headless. Opening a chat needs a graphical desktop. Codex links require `xdg-open` and an app registered for `codex://`.
+- **Desktop handovers** — Install and sign in to the destination app where available. If it cannot open, check the reported status and session ID before retrying. You can resume an existing session with `codex resume <id>` or `claude --resume <id>`. On Linux and Windows, set `AGENTELIER_AGY_APP` or `AGENTELIER_GROK_APP` to the full executable path if the launcher is outside the usual locations.
+
 ### Manual setup
 
 <details>
 <summary>Show prerequisites and terminal commands by app</summary>
 
-You’ll need macOS, Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the signed-in CLIs you plan to use on your `PATH`. Install the plugin in each app that starts work or receives a handover. For handovers, sign in to the destination desktop app too. If you ran the Agent Relay preview, [remove the preview first](#updating-and-removing).
+You’ll need Git, [uv](https://docs.astral.sh/uv/), Python 3.11+ and the signed-in CLIs you plan to use on your `PATH`. Install the plugin in each app that starts work or receives a handover. For handovers, sign in to the destination desktop app too. If you ran the Agent Relay preview, [remove the preview first](#updating-and-removing).
 
 #### Codex
 
@@ -38,7 +46,7 @@ claude plugin install agentelier@agentelier
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git
 cd agentelier
-python3 scripts/install_agy.py
+uv run --no-project --python 3.13 python -X utf8 scripts/install_agy.py
 ```
 
 Check **Antigravity Desktop → Plugins → Installed → Agentelier**. If it shows **Disabled**, choose **Enable** and review the `agentelier_relay/relay_context` permission for reading handover briefs and linked history. The CLI can show `enabled: true` while Desktop is still disabled.
@@ -50,7 +58,7 @@ For [Desktop](https://cursor.com/download), reuse the Agentelier clone if you al
 ```sh
 git clone https://github.com/agentelier-dev/agentelier.git
 cd agentelier
-python3 scripts/install_grok.py
+uv run --no-project --python 3.13 python -X utf8 scripts/install_grok.py
 ```
 
 Reload the app and check **Customize → Manage installed plugins → Agentelier Grok**. Choose **Agentelier Grok** if an imported Claude plugin appears too.
@@ -104,7 +112,7 @@ Search for a title like **Relay · Undo Send · Codex → Claude · Handover**. 
 | Hand over | Always requests a new conversation in the destination app. The receiver continues in the checkout you choose. |
 | Prepare an offline draft | Saves the handover locally without contacting the recipient. |
 
-**Receiving in Grok Build.** A [native prompt link](https://docs.grok.com/build/agents-window/reference/deeplinks) asks you to choose **Create Chat**. After that, verify **This Mac** and select the reported checkout in the project picker. Grok can default to the previous project. Review the filled prompt and send it. Use **Chat actions → Rename** with the suggested Relay title. The result is `confirmation_required` until you take these steps. Relay does not receive a desktop ID or a delivery receipt from the link. If the prompt is missing, paste the returned prompt into a new local chat in that checkout.
+**Receiving in Grok Build.** A [native prompt link](https://docs.grok.com/build/agents-window/reference/deeplinks) asks you to choose **Create Chat**. After that, choose the local computer and select the reported checkout in the project picker. Grok can default to the previous project. Review the filled prompt and send it. Use **Chat actions → Rename** with the suggested Relay title. The result is `confirmation_required` until you take these steps. Relay does not receive a desktop ID or a delivery receipt from the link. If the prompt is missing, paste the returned prompt into a new local chat in that checkout.
 
 The receiver starts with a session reference, a local history link, the checkout, a short summary, next steps and up to four excerpts from visible messages. By default Relay picks the latest user and assistant messages. You can ask for specific highlights or none. The history export excludes private reasoning, raw tool streams and attachments. Visible messages can still contain sensitive information. Check [what gets stored](SECURITY.md) before sharing.
 
@@ -148,8 +156,8 @@ Finish active discussions, save durable run IDs and start a fresh chat after cha
 | --- | --- | --- |
 | Codex | `codex plugin marketplace upgrade agentelier` then `codex plugin add agentelier@agentelier` | `codex plugin list --marketplace agentelier --json` |
 | Claude | `claude plugin marketplace update agentelier` then `claude plugin update agentelier@agentelier` | `claude plugin list --json` |
-| AGY | In the cloned repo, run `git pull --ff-only` then `python3 scripts/install_agy.py`. Toggle the plugin off and on to reload the sidecar. | `agy plugin list --json` and [check Desktop](#antigravity) |
-| Grok Build Desktop | In the clone, run `git pull --ff-only` then `python3 scripts/install_grok.py`. Reload the app. | Customize → Manage installed plugins → Agentelier Grok |
+| AGY | In the cloned repo, run `git pull --ff-only` then `uv run --no-project --python 3.13 python -X utf8 scripts/install_agy.py`. Toggle the plugin off and on to reload the sidecar. | `agy plugin list --json` and [check Desktop](#antigravity) |
+| Grok Build Desktop | In the clone, run `git pull --ff-only` then `uv run --no-project --python 3.13 python -X utf8 scripts/install_grok.py`. Reload the app. | Customize → Manage installed plugins → Agentelier Grok |
 | Grok CLI | `grok plugin update agentelier` | `grok plugin details agentelier` |
 
 To uninstall, run only the lines for your client.
@@ -163,7 +171,7 @@ claude plugin marketplace remove agentelier
 
 agy plugin uninstall agentelier
 
-python3 scripts/install_grok.py --uninstall
+uv run --no-project --python 3.13 python -X utf8 scripts/install_grok.py --uninstall
 grok plugin uninstall agentelier
 ```
 

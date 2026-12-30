@@ -1,10 +1,10 @@
 # Contributing to Agentelier
 
-Start with a small reproducible example. For a bug, include the macOS and client versions, the source and destination agents, what you expected and the result status. Use synthetic data. Keep real session IDs, local paths and raw logs out of public issues. [Report security issues privately](SECURITY.md).
+Start with a small reproducible example. For a bug, include the operating system and client versions, the source and destination agents, what you expected and the result status. Use synthetic data. Keep real session IDs, local paths and raw logs out of public issues. [Report security issues privately](SECURITY.md).
 
 ## Plugin checks
 
-From the repository root, use Git and [uv](https://docs.astral.sh/uv/). The server declares dependencies in [server.py](plugins/agentelier/server.py). Export the committed lockfile so tests use the same versions. CI runs the offline tests on macOS and Linux with Python 3.13. Desktop integration requires macOS.
+From the repository root, use Git and [uv](https://docs.astral.sh/uv/). The server declares dependencies in [server.py](plugins/agentelier/server.py). Export the committed lockfile so tests use the same versions. CI runs the offline tests on macOS, Linux and Windows with Python 3.13. The commands below use Bash, including Git Bash on Windows.
 
 ```sh
 mkdir -p .local
@@ -15,7 +15,7 @@ uvx --from ruff==0.12.4 ruff check plugins scripts tests plugins/agentelier/.cla
 uvx --from ruff==0.12.4 ruff format --check plugins scripts tests plugins/agentelier/.claude-plugin/session.py
 ```
 
-Tests stub the paid providers. They exercise real Git worktrees, local subprocesses and Unix sockets. If you change server dependencies, run `uv lock --script plugins/agentelier/server.py` and include the updated lockfile.
+Tests stub the paid providers. They exercise real Git worktrees, local subprocesses, Unix sockets and Windows named pipes. Desktop launch tests use stand-ins. If you change server dependencies, run `uv lock --script plugins/agentelier/server.py` and include the updated lockfile.
 
 For changes to the plugin manifests, use the relevant client validators when available.
 

@@ -1,6 +1,6 @@
 # Undo Send
 
-[Install Agentelier](../GUIDE.md#install) in Codex and Claude Code on the same Mac. The first example needs no code. For the second, we’ve left a failing test in a small SQLite outbox. It never sends real email.
+[Install Agentelier](../GUIDE.md#install) in Codex and Claude Code on the same computer. The first example needs no code. For the second, we’ve left a failing test in a small SQLite outbox. It never sends real email.
 
 ## Discussion
 

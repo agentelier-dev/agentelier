@@ -4,7 +4,7 @@
 
 ## Platform
 
-Web on desktop and mobile. The plugin runs on macOS.
+Web on desktop and mobile. The plugin runs on macOS, Linux and Windows. Desktop features depend on each installed app.
 
 ## Stack
 
