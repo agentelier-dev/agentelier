@@ -10,6 +10,7 @@ from process_env import agent_environment
 from runtime import spawn, stop_group
 from uuid import UUID
 
+import copilot
 from providers import ProviderError, grok_command, grok_result
 
 WORK_SECONDS = 1200
@@ -27,7 +28,9 @@ GROK_REPORT = {
 }
 
 
-def _launch(agent, prompt, tests, handover, timeout):
+def _launch(agent, prompt, tests, handover, timeout, *, repo=None, title=None):
+    if agent == "copilot":
+        return copilot.command(None if handover else repo, title), prompt
     if agent == "codex":
         command = [
             "codex",
@@ -167,23 +170,29 @@ async def run_agent(
     tests: list[list[str]],
     *,
     handover: bool = False,
+    title: str | None = None,
 ) -> tuple[str, str]:
     """Run a single turn with native session persistence, without shell interpolation."""
     if os.environ.get("AGENT_RELAY_CHILD"):
         raise ProviderError("Nested relay calls are disabled")
     timeout = HANDOVER_SECONDS if handover else WORK_SECONDS
-    command, data = _launch(agent, prompt, tests, handover, timeout)
+    command, data = _launch(
+        agent, prompt, tests, handover, timeout, repo=repo, title=title
+    )
     path = log_dir / "worker.jsonl"
     try:
         log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         with _log(path) as output, _log(log_dir / "worker.stderr.log") as errors:
+            env = agent_environment()
             child = await spawn(
                 *command,
                 cwd=repo,
-                env=agent_environment(),
+                env=copilot.environment(env) if agent == "copilot" else env,
                 stdin=asyncio.subprocess.PIPE,
-                # Grok's raw JSON includes private reasoning and an aggregate text stream.
-                stdout=asyncio.subprocess.PIPE if agent == "grok" else output,
+                # Both raw streams can include private reasoning.
+                stdout=asyncio.subprocess.PIPE
+                if agent in ("grok", "copilot")
+                else output,
                 stderr=errors,
             )
             try:
@@ -193,19 +202,20 @@ async def run_agent(
             finally:
                 stop_group(child)
                 await child.wait()
-            if agent == "grok" and child.returncode == 0:
-                result = grok_result(stdout)
-                report = result["structuredOutput"]["report"]
-                if not isinstance(report, str) or not report.strip():
-                    raise ProviderError("grok returned no final report")
-                if not isinstance(result["sessionId"], str):
-                    raise ProviderError("grok returned no session ID")
-                record = {
-                    "sessionId": str(UUID(result["sessionId"])),
-                    "report": report,
-                }
+            if agent in ("grok", "copilot") and child.returncode == 0:
+                if agent == "copilot":
+                    session, report = copilot.result(stdout)
+                else:
+                    result = grok_result(stdout)
+                    report = result["structuredOutput"]["report"]
+                    if not isinstance(report, str) or not report.strip():
+                        raise ProviderError("grok returned no final report")
+                    if not isinstance(result["sessionId"], str):
+                        raise ProviderError("grok returned no session ID")
+                    session = str(UUID(result["sessionId"]))
+                record = {"sessionId": session, "report": report}
                 output.write((json.dumps(record, ensure_ascii=False) + "\n").encode())
-                return record["sessionId"], report
+                return session, report
         if child.returncode:
             raise ProviderError(
                 f"{agent} exited with code {child.returncode}. Check its private logs."

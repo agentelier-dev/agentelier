@@ -34,6 +34,11 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
         self.grok = self.enterContext(
             patch("desktop.open_grok", return_value={"status": "confirmation_required"})
         )
+        self.copilot = self.enterContext(
+            patch(
+                "desktop.open_copilot", return_value={"status": "confirmation_required"}
+            )
+        )
         self.is_desktop = self.enterContext(
             patch("desktop.grok_is_desktop", return_value=False)
         )
@@ -58,6 +63,82 @@ class HandoverTests(unittest.IsolatedAsyncioTestCase):
             show,
             highlights,
         )
+
+    async def test_copilot_handover_in_both_directions_for_every_other_provider(self):
+        self.agy.return_value = {"status": "spawned", "session_id": str(uuid4())}
+        self.seed.return_value = (str(uuid4()), "Acknowledged")
+        self.open.return_value = {"status": "open_requested"}
+        for other in ("codex", "claude", "agy", "grok"):
+            with self.subTest(other=other):
+                sid = str(uuid4())
+                status = await self.transfer(other, "copilot", sid)
+                self.assertEqual(status, "confirmation_required")
+                self.copilot.assert_awaited_once_with(
+                    self.folder.name, title=self.report["title"]
+                )
+                self.assertNotIn("session_id", self.report)
+                self.copilot.reset_mock()
+                self.assertEqual(
+                    await self.transfer(other, "copilot", sid, show=False), "prepared"
+                )
+                self.copilot.assert_not_awaited()
+                status = await self.transfer("copilot", other, sid)
+                expected = {"agy": "spawned", "grok": "confirmation_required"}.get(
+                    other, "open_requested"
+                )
+                self.assertEqual(status, expected)
+                self.history.assert_awaited_with("copilot", sid, self.home)
+                self.assertEqual(
+                    read_json(self.folder / "brief.json")["original"],
+                    {"resume": f"copilot --resume={sid}", "cwd": str(self.home)},
+                )
+                self.copilot.assert_not_awaited()
+
+    async def test_app_links_are_explicit_and_never_treated_as_cli_session_ids(self):
+        link = "ghapp://sessions/" + str(uuid4())
+        await self.transfer("copilot", "codex", link, show=False)
+        self.history.assert_not_awaited()
+        brief = read_json(self.folder / "brief.json")
+        self.assertEqual(brief["original"]["link"], link)
+        self.assertNotIn("history", brief)
+        self.assertEqual(brief["highlights"], [])
+        for bad in (
+            link + "?next=1",
+            "ghapp://sessions/../other",
+            "ghapp://session/new",
+            "https://example.org",
+        ):
+            with self.assertRaises(ValueError):
+                await self.transfer("copilot", "claude", bad)
+        with self.assertRaises(ValueError):
+            await self.transfer(
+                "copilot", "codex", link, highlights=[{"role": "user", "number": 1}]
+            )
+        self.seed.assert_not_awaited()
+
+    async def test_copilot_review_does_not_rerun_or_change_the_worker(self):
+        sid = str(uuid4())
+        folder = desktop.state_root() / uuid4().hex
+        folder.mkdir(mode=0o700)
+        report = dict(
+            agent="copilot",
+            title="Relay · Store · Claude → Copilot · Worker",
+            session_id=sid,
+            worktree=str(self.repo),
+            checkout={},
+            summary="Fixed retries.",
+            tests=[{"exit_code": 0}],
+            patch=str(folder / "changes.patch"),
+        )
+        result = await desktop.show_worker(folder, report)
+        self.assertEqual(result["status"], "confirmation_required")
+        self.copilot.assert_awaited_once_with(folder.name, title=report["title"])
+        self.assertEqual(report["session_id"], sid)
+        brief = read_json(folder / "brief.json")
+        self.assertIn("Fixed retries.", brief["summary"])
+        self.assertEqual(brief["original"]["resume"], f"copilot --resume={sid}")
+        for call in (self.seed, self.open, self.grok, self.name, self.agy):
+            call.assert_not_awaited()
 
     async def test_codex_claude_agy_routes_keep_the_chain_and_checkout(self):
         session = str(uuid4())

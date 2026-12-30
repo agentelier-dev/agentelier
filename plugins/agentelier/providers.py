@@ -9,6 +9,8 @@ from process_env import agent_environment
 from runtime import spawn, stop_group
 from tempfile import TemporaryDirectory
 
+import copilot
+
 TIMEOUT_SECONDS = 150
 
 
@@ -59,6 +61,10 @@ def grok_result(stdout: bytes) -> dict:
 
 def _request(agent: str, prompt: str, schema: dict, directory: str):
     spec = json.dumps(schema)
+    if agent == "copilot":
+        return copilot.command(), (
+            f"Respond with one JSON object matching this schema. No markdown or extra text.\n{spec}\n{prompt}"
+        )
     if agent == "grok":
         return [*grok_command(), "--json-schema", spec, "-p"], prompt
     if agent == "codex":
@@ -131,6 +137,9 @@ def _request(agent: str, prompt: str, schema: dict, directory: str):
 
 
 def _result(agent: str, stdout: bytes) -> dict:
+    if agent == "copilot":
+        _, answer = copilot.result(stdout)
+        return json.loads(answer)
     if agent == "grok":
         return grok_result(stdout)["structuredOutput"]
     if agent == "claude":
@@ -173,10 +182,11 @@ async def ask(agent: str, prompt: str, schema: dict) -> dict:
     try:
         with TemporaryDirectory(prefix="agentelier-") as directory:
             args, data = _request(agent, prompt, schema, directory)
+            env = agent_environment()
             process = await spawn(
                 *args,
                 cwd=directory,
-                env=agent_environment(),
+                env=copilot.environment(env) if agent == "copilot" else env,
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,

@@ -86,7 +86,7 @@ async def start(run):
 async def discuss(
     host: Agent, peers: list[Agent], task: str, proposal: str, max_turns: int = 9
 ) -> dict:
-    """Open a discussion. You are host. Send a self-contained task and your initial proposal to one to three other providers. For running call check. For your_turn call reply until agreed or stopped."""
+    """Open a discussion. You are host. Send a self-contained task and your initial proposal to one to four other providers. For running call check. For your_turn call reply until agreed or stopped."""
     return await start(Discussion(host, peers, task, proposal, max_turns))
 
 
@@ -163,7 +163,7 @@ async def worktree(
 
 @mcp.tool()
 async def open_worker(run_id: str, retry_confirmed: bool = False) -> dict:
-    """Show a finished worktree job in its desktop app without rerunning it. AGY reuses its existing review. Grok opens a new review prompt for confirmation. Use retry_confirmed only after the user confirms an uncertain AGY launch did not create a conversation."""
+    """Show a finished worktree job in its desktop app without rerunning it. AGY reuses its existing review. Grok and Copilot open a new review prompt for confirmation. Use retry_confirmed only after the user confirms an uncertain AGY launch did not create a conversation."""
     job = read_job(run_id)
     if job["kind"] != "worktree" or job["status"] not in (
         "review",
@@ -190,7 +190,7 @@ async def handover(
     highlights: list[Highlight] | None = None,
     label: str = "",
 ) -> dict:
-    """Request a desktop handover. Grok Build requires user confirmation and manual naming. Pass a short project label, source UUID (automatic in Claude, AGY and Grok when available), source_dir if different from repo, summary (1200 chars), next_steps (600 chars) and up to 4 highlights. Use [{"role":"user","number":1},{"role":"assistant","number":-1}] to select by role. Defaults to latest of each, [] for no excerpts. Poll check and report desktop status. For a local draft only, use prepare_handover."""
+    """Request a desktop handover. Grok Build and Copilot require confirmation and manual naming. Pass a project label, source UUID (automatic in Claude, AGY, Grok and Copilot CLI when available), source_dir if different from repo, summary (1200 chars), next_steps (600 chars) and up to 4 highlights. Use [{"role":"user","number":1},{"role":"assistant","number":-1}] to select by role. Defaults to latest of each, [] for no excerpts. A Copilot app ghapp://sessions/ link in source_session sends a brief without history. Poll check and report desktop status. For a draft only, use prepare_handover."""
     if desktop is not True:
         raise ValueError(
             "Handovers always open the desktop app. Use prepare_handover for an offline draft."
@@ -217,13 +217,13 @@ async def prepare_handover(
     repo: str,
     summary: str,
     next_steps: str,
-    source_session: str,
+    source_session: str = "",
     source_dir: str = "",
     related_ids: list[str] | None = None,
     highlights: list[Highlight] | None = None,
     label: str = "",
 ) -> dict:
-    """Create only a local preview with an explicit source UUID. No recipient is contacted. Use only if asked for an offline draft. For an actual handoff always use handover."""
+    """Create a local preview with an exact source UUID, Copilot app session link or the current Copilot CLI session via hook. No recipient is contacted. Use only if asked for an offline draft. For a transfer always use handover."""
     return _transfer(
         source,
         agent,

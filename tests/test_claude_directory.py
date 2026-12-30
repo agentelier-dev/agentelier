@@ -23,11 +23,16 @@ class ClaudeDirectoryTests(unittest.IsolatedAsyncioTestCase):
             clear=True,
             PATH="local tools",
             CODEX_HOME="local profile",
+            COPILOT_HOME="local copilot",
             AGENTELIER_GROK_APP="custom launcher",
             GIT_WORK_TREE="wrong checkout",
             PRIVATE_PROJECT_VALUE="private",
         ):
-            settings = {"PATH": "local tools", "CODEX_HOME": "local profile"}
+            settings = {
+                "PATH": "local tools",
+                "CODEX_HOME": "local profile",
+                "COPILOT_HOME": "local copilot",
+            }
             self.assertEqual(process_env.app_environment(), settings)
             self.assertEqual(
                 process_env.job_environment(),
@@ -45,6 +50,7 @@ class ClaudeDirectoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((target / "history.py").exists())
         self.assertFalse((target / ".claude-plugin/session.py").exists())
         self.assertFalse((target / "hooks").exists())
+        self.assertFalse((target / "com.github.copilot").exists())
         with self.assertRaises(FileExistsError):
             stage(target)
         # A stale reader left by an earlier install must never be imported.
@@ -73,6 +79,9 @@ class ClaudeDirectoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all(item.annotations.title for item in tools.values()))
             self.assertNotIn("highlights", tools["handover"].inputSchema["properties"])
             self.assertIn("source_session", tools["handover"].inputSchema["required"])
+            self.assertIn(
+                "copilot", tools["handover"].inputSchema["properties"]["agent"]["enum"]
+            )
             args = dict(
                 agent="codex",
                 repo=str(repo),
