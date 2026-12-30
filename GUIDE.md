@@ -16,7 +16,7 @@ Open a fresh chat and look for **Lead**, **Relay** and **Handover**. [Try a task
 
 For coordination inside one app, install **Agentelier Lead**. It uses the host’s own subagents where available and needs no server, hook or second subscription. The full **Agentelier** plugin already includes Lead and adds cross-app Relay and Handover. Pick one edition.
 
-- **Claude Code** — In chat, run `/plugin install agentelier-lead --marketplace agentelier-dev/agentelier`.
+- **Claude** — [Get Lead from the Claude directory](https://claude.ai/customize/plugins/id/ef2a796e-ffcc-4ec2-9436-a0a2519a2833%40anthropic-plugin-directory?via=directory) or run `/plugin install agentelier-lead --marketplace agentelier-dev/agentelier` in Claude Code.
 - **Codex** — In a terminal, add the marketplace once with `codex plugin marketplace add agentelier-dev/agentelier`, then run `codex plugin add agentelier-lead@agentelier`.
 - **GitHub Copilot** — Add the same marketplace with `copilot plugin marketplace add agentelier-dev/agentelier`, then run `copilot plugin install agentelier-lead@agentelier`.
 
@@ -55,7 +55,11 @@ claude plugin install agentelier@agentelier
 
 #### GitHub Copilot
 
-Use the current [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started). Review the plugin and sign in with your GitHub account.
+**Copilot app** — [Add the Agentelier marketplace](https://github.com/copilot/app/launch?open=ghapp%3A%2F%2Fplugins%2Fmarketplace%2Fadd%3Fsource%3Dagentelier-dev%252Fagentelier), then [install the full plugin](https://github.com/copilot/app/launch?open=ghapp%3A%2F%2Fplugins%2Finstall%3Fsource%3Dagentelier%2540agentelier). Confirm each step in **Customize**. If the marketplace is already there, skip the first step.
+
+**VS Code** — [Install Agentelier in Copilot](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dagentelier-dev%252Fagentelier%26plugin%3Dagentelier). If you already installed it with the CLI, look in **Agent Customizations → Plugins** first.
+
+**Terminal** — Sign in to the current [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started) and run these commands.
 
 ```sh
 copilot plugin marketplace add agentelier-dev/agentelier
@@ -63,7 +67,7 @@ copilot plugin install agentelier@agentelier
 copilot plugin list --json
 ```
 
-In a new Copilot session, try “Use Relay to discuss with Codex how to round retry delays so we never retry early.” For the [GitHub Copilot app](https://github.com/github/app/releases), check that Agentelier is enabled in the local session. Use the same marketplace and full plugin if it is missing. CLI workers can run without the desktop app.
+In a new local session, try “Use Relay to discuss with Codex how to round retry delays so we never retry early.” Workers use the CLI. Receiving a handover in the [Copilot app](https://github.com/github/app/releases) requires the full plugin there too.
 
 #### Antigravity
 
