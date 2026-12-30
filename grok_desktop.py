@@ -14,6 +14,46 @@ from runtime import require_private
 from launchers import grok, start_app
 from jobs import read_json
 
+# Launch the local app with its profile and display, without forwarding the host's
+# shell credentials or VS Code's remote shell routing.
+LAUNCH_VARIABLES = {
+    "HOME",
+    "PATH",
+    "SHELL",
+    "USER",
+    "LOGNAME",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "GROK_HOME",
+    "CURSOR_DATA_DIR",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+    "USERPROFILE",
+    "USERNAME",
+    "SYSTEMROOT",
+    "WINDIR",
+    "COMSPEC",
+    "PATHEXT",
+    "PROGRAMFILES",
+    "PROGRAMFILES(X86)",
+    "DISPLAY",
+    "WAYLAND_DISPLAY",
+    "XAUTHORITY",
+    "DBUS_SESSION_BUS_ADDRESS",
+    "XDG_CURRENT_DESKTOP",
+    "XDG_SESSION_TYPE",
+    "XDG_RUNTIME_DIR",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_STATE_HOME",
+}
+
 
 async def open_grok(run_id: str, *, title: str | None = None) -> dict:
     path = packet_dir(run_id) / "brief.json"
@@ -33,9 +73,7 @@ matches this checkout. Report any mismatch or briefly acknowledge the state and 
 step, then wait. No other tools or edits this turn."""
     url = "cursor://anysphere.cursor-deeplink/prompt?text=" + quote(prompt, safe="")
     result = dict(workspace=str(repo), prompt=prompt, suggested_title=title or heading)
-    env = os.environ.copy()
-    # The bundled launcher may otherwise dispatch to an unrelated remote shell.
-    env.pop("VSCODE_IPC_HOOK_CLI", None)
+    env = {key: value for key, value in os.environ.items() if key in LAUNCH_VARIABLES}
     # The standalone Agents Window can ignore the requested folder and reuse its last chat.
     for args in grok(repo, url):
         try:
