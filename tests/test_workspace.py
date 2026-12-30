@@ -2,7 +2,8 @@
 # ABOUTME: Checks patch completeness, independent test results and partial work on cancellation.
 
 import asyncio
-import fcntl
+import os
+from runtime import file_lock
 import io
 import json
 import sys
@@ -44,8 +45,7 @@ class WorkspaceTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch("jobs.packet_dir", return_value=self.folder))
         self.enterContext(patch("desktop.state_root", return_value=root))
         self.worker = self.enterContext(patch("workspace.run_agent"))
-        self.lock = self.enterContext((self.folder / "active").open("xb"))
-        fcntl.flock(self.lock, fcntl.LOCK_EX)
+        self.lock = self.enterContext(file_lock(self.folder / "active", create=True))
         jobs.progress(
             self.folder,
             {},
@@ -288,7 +288,8 @@ raise SystemExit(1)"""
             )
         real_trees = self.folder.parent / "actual trees"
         real_trees.mkdir()
-        (self.folder.parent / "worktrees").symlink_to(real_trees)
+        if os.name != "nt":
+            (self.folder.parent / "worktrees").symlink_to(real_trees)
 
         async def edit(agent, tree, prompt, folder, tests):
             self.assertEqual(tree, folder.parent / "worktrees" / folder.name)
@@ -343,6 +344,7 @@ raise SystemExit(1)"""
         workspace.git(target, "apply", "--cached", review["patches"]["untracked"])
         self.assertEqual(workspace.git(target, "show", ":private"), b"only in parent")
 
+    @unittest.skipIf(os.name == "nt", "Requires POSIX symlink checkout semantics")
     def test_deleted_then_replaced_path_is_reviewed_once(self):
         workspace.git(self.repo, "restore", "--staged", "tracked")
         workspace.git(self.repo, "rm", "--cached", "tracked")
@@ -390,26 +392,21 @@ raise SystemExit(1)"""
         self.assertEqual(Path(report["patch"]).read_bytes(), b"")
 
     async def test_completed_check_stops_its_background_helper(self):
-        helper = """import fcntl, time
-lock = open('helper.lock', 'w')
-fcntl.flock(lock, fcntl.LOCK_EX)
-print('ready', flush=True)
-time.sleep(5)"""
+        helper = str(Path(__file__).with_name("hold_lock.py").resolve())
         runner = """import subprocess, sys
-child = subprocess.Popen([sys.executable, '-c', sys.argv[1]], stdout=subprocess.PIPE)
+child = subprocess.Popen([sys.executable, sys.argv[1], 'helper.lock'], stdout=subprocess.PIPE)
 assert child.stdout.readline()"""
         result = await workspace.verify(
             self.repo, [sys.executable, "-c", runner, helper], self.folder / "check.log"
         )
         self.assertEqual(result["exit_code"], 0)
-        with (self.repo / "helper.lock").open() as lock:
-            async with asyncio.timeout(2):
-                while True:
-                    try:
-                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        async with asyncio.timeout(3):
+            while True:
+                try:
+                    with file_lock(self.repo / "helper.lock"):
                         break
-                    except BlockingIOError:
-                        await asyncio.sleep(0.01)
+                except BlockingIOError:
+                    await asyncio.sleep(0.01)
 
     async def test_cancelling_a_test_preserves_worker_and_verification_edits(self):
         async def edit(agent, tree, *args):

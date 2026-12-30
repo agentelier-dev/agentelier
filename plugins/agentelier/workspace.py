@@ -11,10 +11,11 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from runtime import spawn, stop_group
 
 from jobs import progress, write_json
 from session_titles import set_title
-from worker import run_agent, stop_group
+from worker import run_agent
 
 
 def git(repo, *args, output=subprocess.PIPE, allow=(0,)):
@@ -188,13 +189,12 @@ async def verify(repo, argv, log):
     timed_out = False
     with log.open("xb") as stream:
         try:
-            proc = await asyncio.create_subprocess_exec(
+            proc = await spawn(
                 *argv,
                 cwd=repo,
                 stdin=subprocess.DEVNULL,
                 stdout=stream,
                 stderr=stream,
-                start_new_session=True,
                 env={**os.environ, "AGENT_RELAY_CHILD": "1", "PYTHONUNBUFFERED": "1"},
             )
         except OSError as exc:
@@ -206,7 +206,7 @@ async def verify(repo, argv, log):
             except TimeoutError:
                 timed_out = True
             finally:
-                stop_group(proc.pid)
+                stop_group(proc)
                 await proc.wait()
     return dict(
         argv=argv,

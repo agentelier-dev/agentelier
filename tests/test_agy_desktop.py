@@ -4,6 +4,7 @@
 import asyncio
 import json
 import socketserver
+import sys
 import subprocess
 import tempfile
 import threading
@@ -16,6 +17,7 @@ import agy_desktop as desktop
 from sidecars.relay import listen
 
 
+@unittest.skipIf(sys.platform == "win32", "Unix socket transport")
 class DesktopTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         home = self.enterContext(tempfile.TemporaryDirectory(dir="/tmp"))
@@ -258,7 +260,10 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_startup_has_a_deadline(self):
         self.open.return_value.wait = AsyncMock(return_value=0)
-        with patch.object(desktop, "STARTUP_SECONDS", 0.05):
+        with (
+            patch.object(desktop, "STARTUP_SECONDS", 0.05),
+            patch("launchers.sys.platform", "darwin"),
+        ):
             result = await desktop.open_agy(self.packet_id)
         self.open.assert_awaited_once()
         self.assertEqual(

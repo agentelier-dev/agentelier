@@ -2,7 +2,7 @@
 # ABOUTME: Exercises private log handling, process lifecycle and handover mode offline.
 
 import asyncio
-import fcntl
+from runtime import file_lock
 import json
 import os
 import stat
@@ -45,7 +45,7 @@ GROK = {
     "structuredOutput": {"report": REPLY},
     "thought": "private",
 }
-SPAWN = asyncio.create_subprocess_exec
+SPAWN = worker.spawn
 
 
 class WorkerTests(unittest.IsolatedAsyncioTestCase):
@@ -73,7 +73,6 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(name, agent)
                 self.assertNotIn(PROMPT, args)
                 self.assertEqual(kwargs["cwd"], self.repo)
-                self.assertTrue(kwargs["start_new_session"])
                 self.assertEqual(kwargs["env"]["AGENT_RELAY_CHILD"], "1")
                 return await SPAWN(
                     sys.executable,
@@ -85,7 +84,7 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
 
             with (
                 self.subTest(agent=agent),
-                patch("worker.asyncio.create_subprocess_exec", side_effect=substitute),
+                patch("worker.spawn", side_effect=substitute),
             ):
                 result = await worker.run_agent(
                     agent, self.repo, PROMPT, logs, self.tests
@@ -102,8 +101,9 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                 if agent == "agy":
                     stdin = json.loads(stdin)["message"]["content"]
                 self.assertEqual(stdin, PROMPT)
-                for log in logs.iterdir():
-                    self.assertEqual(stat.S_IMODE(log.stat().st_mode), 0o600)
+                if os.name != "nt":
+                    for log in logs.iterdir():
+                        self.assertEqual(stat.S_IMODE(log.stat().st_mode), 0o600)
 
     def test_worker_and_handover_permissions_differ(self):
         for agent in ("codex", "claude", "agy", "grok"):
@@ -225,7 +225,7 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
             folder = self.logs / str(i)
             with (
                 self.subTest(change=change),
-                patch("worker.asyncio.create_subprocess_exec", side_effect=substitute),
+                patch("worker.spawn", side_effect=substitute),
             ):
                 with self.assertRaises(worker.ProviderError):
                     await worker.run_agent(
@@ -234,7 +234,7 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((folder / "worker.jsonl").read_bytes(), b"")
 
     async def test_no_nested_or_unknown_provider_launch(self):
-        with patch("worker.asyncio.create_subprocess_exec") as spawn:
+        with patch("worker.spawn") as spawn:
             with (
                 patch.dict(os.environ, AGENT_RELAY_CHILD="1"),
                 self.assertRaises(worker.ProviderError),
@@ -250,13 +250,9 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_normal_worker_exit_stops_remaining_group(self):
         # A dying process group can still exist but reject signal probes on macOS.
-        child = """import fcntl, time
-lock = open('child.lock', 'w')
-fcntl.flock(lock, fcntl.LOCK_EX)
-print('ready', flush=True)
-time.sleep(5)"""
+        child = str(Path(__file__).with_name("hold_lock.py").resolve())
         helper = """import subprocess, sys
-child = subprocess.Popen([sys.executable, '-c', sys.argv[2]], stdout=subprocess.PIPE)
+child = subprocess.Popen([sys.executable, sys.argv[2], 'child.lock'], stdout=subprocess.PIPE)
 assert child.stdout.readline()
 print(sys.argv[1])"""
 
@@ -265,16 +261,15 @@ print(sys.argv[1])"""
                 sys.executable, "-c", helper, json.dumps(CLAUDE), child, **kwargs
             )
 
-        with patch("worker.asyncio.create_subprocess_exec", side_effect=substitute):
+        with patch("worker.spawn", side_effect=substitute):
             await worker.run_agent("claude", self.repo, PROMPT, self.logs, self.tests)
-        with (self.repo / "child.lock").open() as lock:
-            async with asyncio.timeout(2):
-                while True:
-                    try:
-                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        async with asyncio.timeout(3):
+            while True:
+                try:
+                    with file_lock(self.repo / "child.lock"):
                         break
-                    except BlockingIOError:
-                        await asyncio.sleep(0.01)
+                except BlockingIOError:
+                    await asyncio.sleep(0.01)
 
     async def test_timeout_and_cancel_stop_process(self):
         for cancel in (False, True):
@@ -289,7 +284,7 @@ print(sys.argv[1])"""
 
             with (
                 self.subTest(cancel=cancel),
-                patch("worker.asyncio.create_subprocess_exec", side_effect=substitute),
+                patch("worker.spawn", side_effect=substitute),
                 patch.object(worker, "HANDOVER_SECONDS", 0.15),
             ):
                 task = asyncio.create_task(

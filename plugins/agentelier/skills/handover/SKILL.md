@@ -11,7 +11,7 @@ Transfer control only on explicit request. A usage warning alone is insufficient
 
 - Set `source` to the sending provider and `agent` to a different destination. Provider IDs are `codex`, `claude`, `agy` and `grok`.
 - Use the existing absolute continuation checkout as `repo`. Preserve uncommitted work. Set `source_dir` to the original absolute chat directory if it differs. Use a short project or task `label` (one line, up to 60 characters) for the searchable Relay title.
-- For a named conversation, supply its exact UUID as `source_session`. For the current Codex conversation, use `printenv CODEX_THREAD_ID`. For a live transfer from Claude Code, AGY or Grok Build, omit `source_session` to use the native hook or Grok CLI session ID. If unavailable, get the exact ID from the source client or ask the user. Never guess from recency.
+- For a named conversation, supply its exact UUID as `source_session`. For the current Codex conversation, read `CODEX_THREAD_ID` using `printenv CODEX_THREAD_ID` or `$env:CODEX_THREAD_ID` in PowerShell. For a live transfer from Claude Code, AGY or Grok Build, omit `source_session` to use the native hook or Grok CLI session ID. If unavailable, get the exact ID from the source client or ask the user. Never guess from recency.
 
 ## Prepare a short brief
 

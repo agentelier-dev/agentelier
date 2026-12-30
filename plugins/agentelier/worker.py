@@ -5,9 +5,8 @@ import asyncio
 import json
 import os
 import re
-import signal
-from contextlib import suppress
 from pathlib import Path
+from runtime import spawn, stop_group
 from uuid import UUID
 
 from providers import ProviderError, grok_command, grok_result
@@ -25,12 +24,6 @@ GROK_REPORT = {
     "required": ["report"],
     "additionalProperties": False,
 }
-
-
-def stop_group(pid):
-    """Reap leftover helpers in the private group created for this invocation."""
-    with suppress(ProcessLookupError):
-        os.killpg(pid, signal.SIGKILL)
 
 
 def _launch(agent, prompt, tests, handover, timeout):
@@ -183,7 +176,7 @@ async def run_agent(
     try:
         log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         with _log(path) as output, _log(log_dir / "worker.stderr.log") as errors:
-            child = await asyncio.create_subprocess_exec(
+            child = await spawn(
                 *command,
                 cwd=repo,
                 env={**os.environ, "AGENT_RELAY_CHILD": "1"},
@@ -191,14 +184,13 @@ async def run_agent(
                 # Grok's raw JSON includes private reasoning and an aggregate text stream.
                 stdout=asyncio.subprocess.PIPE if agent == "grok" else output,
                 stderr=errors,
-                start_new_session=True,
             )
             try:
                 stdout, _ = await asyncio.wait_for(
                     child.communicate(data.encode()), timeout
                 )
             finally:
-                stop_group(child.pid)
+                stop_group(child)
                 await child.wait()
             if agent == "grok" and child.returncode == 0:
                 result = grok_result(stdout)

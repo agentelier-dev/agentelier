@@ -19,6 +19,7 @@ requirements = [
     { name = "claude-agent-sdk", specifier = ">=0.2.205,<0.3" },
     { name = "mcp", specifier = ">=1.30.0,<2" },
     { name = "pydantic", specifier = ">=2.12,<3" },
+    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=312" },
 ]
 
 [[package]]
