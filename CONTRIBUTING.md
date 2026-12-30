@@ -32,6 +32,9 @@ grok plugin validate plugins/agentelier
 For release packages, use a clean checkout and create `.local` first. The Antigravity installer validates the staged folder and the ZIP with the native CLI. The portable Lead ZIP has a root manifest and one skill, with no executable code, server or hooks.
 
 ```sh
+git archive --format=zip --prefix=agentelier/ --output=.local/agentelier.zip HEAD -- \
+  .agents .claude-plugin .cursor-plugin .github/plugin plugins scripts tests examples \
+  CONTRIBUTING.md GUIDE.md LICENSE README.md SECURITY.md website/public/brand/social.png website/public/install.md
 python3 scripts/install_agy.py --archive .local/agentelier-antigravity.zip
 python3 scripts/package_lead.py .local/agentelier-lead.zip
 git archive --format=zip --output=.local/agentelier-lead-claude.zip HEAD:plugins/agentelier-lead .claude-plugin skills README.md LICENSE
