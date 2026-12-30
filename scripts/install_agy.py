@@ -2,10 +2,47 @@
 # ABOUTME: Keeps AGY-only hook metadata separate from the portable Codex manifest.
 
 import argparse
+import json
+import os
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+
+def configure_desktop(target: Path):
+    """Finder and desktop launchers can omit the terminal's executable directories."""
+    search = os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
+    uv = shutil.which("uv", path=search)
+    if not uv:
+        raise SystemExit("Install uv and add its absolute directory to PATH first.")
+
+    # Keep only tool directories and system paths. The sidecar needs the app's
+    # own PATH for agentapi, so only the MCP server receives this override.
+    directories = [str(Path(uv).parent)]
+    for tool in ("git", "codex", "claude", "agy", "grok", "copilot", "node"):
+        if executable := shutil.which(tool, path=search):
+            directories.append(str(Path(executable).parent))
+    directories.extend(("/usr/bin", "/bin", "/usr/sbin", "/sbin"))
+    mcp = target / "mcp_config.json"
+    config = json.loads(mcp.read_bytes())
+    relay = config["mcpServers"]["relay"]
+    relay["command"] = uv
+    relay.setdefault("env", {})["PATH"] = os.pathsep.join(dict.fromkeys(directories))
+    mcp.write_text(json.dumps(config, indent=2) + "\n")
+
+    listener = target / "sidecars/relay/sidecar.json"
+    sidecar = json.loads(listener.read_bytes())
+    sidecar["command"] = uv
+    listener.write_text(json.dumps(sidecar, indent=2) + "\n")
+
+    hooks = target / "hooks.json"
+    config = json.loads(hooks.read_bytes())
+    hook = config["agentelier"]["PreToolUse"][0]["hooks"][0]
+    hook["command"] = shlex.join([uv, *shlex.split(hook["command"])[1:]])
+    hooks.write_text(json.dumps(config, indent=2) + "\n")
+
 
 parser = argparse.ArgumentParser(description="Install Agentelier in Antigravity.")
 mode = parser.add_mutually_exclusive_group()
@@ -47,6 +84,8 @@ with TemporaryDirectory() as temp:
         dirs_exist_ok=True,
         ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
     )
+    if os.name == "posix" and not (options.archive or options.validate_only):
+        configure_desktop(target)
     subprocess.run(["agy", "plugin", "validate", str(target), "--strict"], check=True)
     if options.archive:
         archive = shutil.make_archive(
@@ -57,5 +96,6 @@ with TemporaryDirectory() as temp:
         subprocess.run(["agy", "plugin", "install", str(target)], check=True)
         print(
             "Check Antigravity Desktop > Plugins > Installed > Agentelier. "
-            "If Disabled, choose Enable and review the agentelier_relay/relay_context grant."
+            "If Disabled, choose Enable and review the agentelier_relay/relay_context grant. "
+            "Check that the MCP tab lists the relay tools."
         )
