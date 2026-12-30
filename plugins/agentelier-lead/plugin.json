@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentelier-lead",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Split a coding task among native subagents, follow their progress and verify the combined result in one chat. Works solo when delegation is unavailable.",
   "author": {"name": "Timo Bejan", "url": "https://agentelier.dev"},
   "homepage": "https://agentelier.dev",
@@ -20,8 +20,6 @@
         "supportURL": "https://github.com/agentelier-dev/agentelier/issues",
         "privacyPolicyURL": "https://github.com/agentelier-dev/agentelier/blob/main/plugins/agentelier-lead/README.md#privacy-and-support",
         "termsOfServiceURL": "https://github.com/agentelier-dev/agentelier/blob/main/LICENSE",
-        "composerIcon": "./assets/mark.png",
-        "logo": "./assets/mark.png",
         "brandColor": "#FA4824",
         "defaultPrompt": [
           "Use Lead to reproduce a duplicate order on retry and trace its cause in parallel. Report before editing.",

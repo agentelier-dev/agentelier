@@ -31,8 +31,11 @@ For release packages, use a clean checkout and create `.local` first. The Antigr
 
 ```sh
 python3 scripts/install_agy.py --archive .local/agentelier-antigravity.zip
-git archive --format=zip --output=.local/agentelier-lead.zip HEAD:plugins/agentelier-lead plugin.json skills assets README.md LICENSE
+python3 scripts/package_lead.py .local/agentelier-lead.zip
+git archive --format=zip --output=.local/agentelier-lead-claude.zip HEAD:plugins/agentelier-lead .claude-plugin skills README.md LICENSE
 ```
+
+Keep the standalone Lead icon at Claude’s default location without naming it in any manifest. Claude checks every file in that folder, including other apps’ manifests. The OpenAI ZIP adds its own image references at packaging time.
 
 To test a local build, add this checkout as the marketplace with `codex plugin marketplace add "$PWD"` or `claude plugin marketplace add "$PWD"`. Use a profile without the published marketplace of the same name. Follow the remaining [installation steps](GUIDE.md#install). For AGY, run the installer in this checkout.
 
