@@ -34,7 +34,6 @@ def desktop_environment():
         "COMSPEC": os.getenv("COMSPEC"),
         "PATHEXT": os.getenv("PATHEXT"),
         "PROGRAMFILES": os.getenv("PROGRAMFILES"),
-        "PROGRAMFILES(X86)": os.getenv("PROGRAMFILES(X86)"),
         "DISPLAY": os.getenv("DISPLAY"),
         "WAYLAND_DISPLAY": os.getenv("WAYLAND_DISPLAY"),
         "XAUTHORITY": os.getenv("XAUTHORITY"),
