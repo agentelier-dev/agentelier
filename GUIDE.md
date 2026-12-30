@@ -2,7 +2,7 @@
 
 ## Install
 
-Paste this into a local Codex, Claude Code, Antigravity or Grok Build chat on macOS, Linux or Windows.
+Paste this into a local Codex, Claude Code, Antigravity, Grok Build or GitHub Copilot chat on macOS, Linux or Windows.
 
 ```text
 Install this plugin from https://agentelier.dev/install.md
@@ -18,6 +18,7 @@ For coordination inside one app, install **Agentelier Lead**. It uses the host�
 
 - **Claude Code** — In chat, run `/plugin install agentelier-lead --marketplace agentelier-dev/agentelier`.
 - **Codex** — In a terminal, add the marketplace once with `codex plugin marketplace add agentelier-dev/agentelier`, then run `codex plugin add agentelier-lead@agentelier`.
+- **GitHub Copilot** — Add the same marketplace with `copilot plugin marketplace add agentelier-dev/agentelier`, then run `copilot plugin install agentelier-lead@agentelier`.
 
 Start a new chat and ask “Use Lead to reproduce a duplicate order and trace the retry path in parallel. Report before editing.” [See what the standalone skill does](plugins/agentelier-lead).
 
@@ -26,7 +27,7 @@ Start a new chat and ask “Use Lead to reproduce a duplicate order and trace th
 Discussions, Git worktrees and offline handover drafts run locally. Use one OS and user account for the checkout, plugin and signed-in CLIs. Windows and WSL have separate session histories.
 
 - **Windows x64** — Use native Git for Windows and `uv` in PowerShell. Use Python 3.13 (`uv python install 3.13`) and keep your profile on a volume with Windows file permissions.
-- **Linux** — Terminal work can run headless. Opening a chat needs a graphical desktop. Codex links require `xdg-open` and an app registered for `codex://`.
+- **Linux** — Terminal work can run headless. Opening a chat needs a graphical desktop. Install `xdg-open` and an app registered for the destination link scheme (`codex://` or `ghapp://`).
 - **Desktop handovers** — Install and sign in to the destination app where available. If it cannot open, check the reported status and session ID before retrying. You can resume an existing session with `codex resume <id>` or `claude --resume <id>`. On Linux and Windows, set `AGENTELIER_AGY_APP` or `AGENTELIER_GROK_APP` to the full executable path if the launcher is outside the usual locations.
 
 ### Manual setup
@@ -51,6 +52,18 @@ Run `/plugin install agentelier --marketplace agentelier-dev/agentelier` in chat
 claude plugin marketplace add https://github.com/agentelier-dev/agentelier.git
 claude plugin install agentelier@agentelier
 ```
+
+#### GitHub Copilot
+
+Use the current [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started). Review the plugin and sign in with your GitHub account.
+
+```sh
+copilot plugin marketplace add agentelier-dev/agentelier
+copilot plugin install agentelier@agentelier
+copilot plugin list --json
+```
+
+In a new Copilot session, try “Use Relay to discuss with Codex how to round retry delays so we never retry early.” For the [GitHub Copilot app](https://github.com/github/app/releases), check that Agentelier is enabled in the local session. Use the same marketplace and full plugin if it is missing. CLI workers can run without the desktop app.
 
 #### Antigravity
 
@@ -90,7 +103,7 @@ Check with `grok plugin details agentelier`. If your host’s strict sandbox pre
 
 ## Try it
 
-Open a **fresh local chat**. Ask for Lead, Relay or Handover by name in any client, including AGY and Grok Build.
+Open a **fresh local chat**. Ask for Lead, Relay or Handover by name in any client.
 
 | What you want | Codex | Claude Code |
 | --- | --- | --- |
@@ -108,7 +121,7 @@ Lead uses the current chat’s model for workers and reviewers unless you ask ot
 
 **Discussion.** The current agent participates in the conversation. Each peer gets the task, proposal and attributed turns. A revision clears every vote. Agreement requires an explicit vote from everyone, including the author, on the same revision. If the agents reach the turn limit without agreement, you get `unresolved`. The default limit is nine turns and the maximum is 15. For a single written critique, use `delegate`. Both modes start peers in temporary directories, so include the details they need.
 
-**Implementation.** Each `worktree` starts at committed `HEAD` on a new `relay/<agent>-<id>` branch. Uncommitted files and ignored dependencies stay in the original checkout. Choose tests that run in a fresh checkout. The worker edits and tests its copy. Relay saves its patch, then runs your test commands independently. A `review` result means the checkout changed and checks passed. You decide what to integrate.
+**Implementation.** Each `worktree` starts at committed `HEAD` on a new `relay/<agent>-<id>` branch. Uncommitted files and ignored dependencies stay in the original checkout. Choose tests that run in a fresh checkout. Relay saves the worker’s patch, then runs your test commands independently. Copilot workers use file tools only and leave test execution to Relay. A `review` result means the checkout changed and checks passed. You decide what to integrate.
 
 **Retries.** A worker gets one attempt by default. Supply a concrete `goal` and set `max_attempts` to two or three total attempts for a retry after ordinary test failures. Each retry uses a fresh session of the same provider in the same checkout. Timeouts, launch failures, branch changes or files changed by verification stop the loop. Each attempt has 20 minutes for the worker and 10 minutes per independent test. This creates no recurring schedule.
 
@@ -121,13 +134,15 @@ Search for a title like **Relay · Undo Send · Codex → Claude · Handover**. 
 | Request | What to expect |
 | --- | --- |
 | Delegate a worker | Runs in the background. The native CLI session may still appear in history. |
-| Show a worker | Opens the result after testing. You can also ask later. Codex and Claude reuse the worker session. AGY opens a linked review chat. Grok Build prompts you to create a linked review chat. |
+| Show a worker | Opens the result after testing. You can also ask later. Codex and Claude reuse the worker session. AGY opens a linked review chat. Grok Build and GitHub Copilot prompt you to create a linked review chat. |
 | Hand over | Always requests a new conversation in the destination app. The receiver continues in the checkout you choose. |
 | Prepare an offline draft | Saves the handover locally without contacting the recipient. |
 
 **Receiving in Grok Build.** A [native prompt link](https://docs.grok.com/build/agents-window/reference/deeplinks) asks you to choose **Create Chat**. After that, choose the local computer and select the reported checkout in the project picker. Grok can default to the previous project. Review the filled prompt and send it. Use **Chat actions → Rename** with the suggested Relay title. The result is `confirmation_required` until you take these steps. Relay does not receive a desktop ID or a delivery receipt from the link. If the prompt is missing, paste the returned prompt into a new local chat in that checkout.
 
-The receiver starts with a session reference, a local history link, the checkout, a short summary, next steps and up to four excerpts from visible messages. By default Relay picks the latest user and assistant messages. You can ask for specific highlights or none. The history export excludes private reasoning, raw tool streams and attachments. Visible messages can still contain sensitive information. Check [what gets stored](SECURITY.md) before sharing.
+**Receiving in GitHub Copilot.** Approve the [native prompt link](https://docs.github.com/en/copilot/how-tos/github-copilot-app/open-with-deep-links), select the exact local checkout from the report and send the prefilled prompt. Rename the session with the suggested Relay title. The link opens a new prompt and can replace unsent text. Relay reports `confirmation_required` and gets no delivery receipt. If the launcher is unavailable, paste the returned prompt into a local Copilot chat with Agentelier enabled.
+
+The receiver starts with a session reference, the checkout, a short summary and next steps. When local history is available, Relay links it and includes up to four excerpts from visible messages. By default it picks the latest user and assistant messages. You can ask for specific highlights or none. The history export excludes private reasoning, raw tool streams and attachments. Visible messages can still contain sensitive information. Check [what gets stored](SECURITY.md) before sharing.
 
 Avoid editing the same checkout from both sessions. `open_requested` means the app launcher accepted the request. Confirm the title in the app. AGY reports `spawned` after creating a conversation and may ask for workspace access. For `unavailable`, check the app and sidecar. For `uncertain`, check for an existing conversation before retrying. Remote pairing and approvals stay in the native apps.
 
@@ -156,6 +171,7 @@ Use `discuss` and `reply` to reach a decision. Pass its `agreement_id` to `deleg
 - Poll `check(run_id)` while `running`. Use `cancel` to stop. Set `desktop=true` to show a worker on completion or call `open_worker(run_id)` later.
 - Fetch `relay_context` sections `report`, `patch` and `test-1` through `test-12`. Pass `next_offset` as `offset` until null. For partial staging, inspect `staged`, `unstaged` and `untracked`. Inspect `unrepresented` paths directly and review `verification_changed` separately.
 - For `handover`, take `source_session` from `printenv CODEX_THREAD_ID` in the original Codex thread. Claude, AGY and Grok Build use a native hook or the Grok CLI session ID. If unavailable, supply the exact source UUID. Grok desktop sources link to the conversation ID and visible local history. Grok CLI sources include a resume command. Set `source_dir` if continuing in another checkout. Include completed reviews via `related_ids`. Read `brief`, then `context` or specific `message-N` sections as needed. Only `prepare_handover` creates an offline draft.
+- For GitHub Copilot use `copilot` as the provider. The CLI hook supplies the active UUID for a handover or draft. If needed, use `/session id` and supply the UUID explicitly. Resume the CLI session with `copilot --resume=<id>` in its checkout. For an app-local session you can supply its exact `ghapp://sessions/…` link as `source_session` to transfer only the brief and reference, without exporting a transcript.
 
 </details>
 
@@ -169,6 +185,7 @@ Finish active discussions, save durable run IDs and start a fresh chat after cha
 | --- | --- | --- |
 | Codex | `codex plugin marketplace upgrade agentelier` then `codex plugin add agentelier@agentelier` | `codex plugin list --marketplace agentelier --json` |
 | Claude | `claude plugin marketplace update agentelier` then `claude plugin update agentelier@agentelier` | `claude plugin list --json` |
+| GitHub Copilot | `copilot plugin marketplace update agentelier` then `copilot plugin update agentelier@agentelier` | `copilot plugin list --json` |
 | AGY | In the cloned repo, run `git pull --ff-only` then `uv run --no-project --python 3.13 python -X utf8 scripts/install_agy.py`. Toggle the plugin off and on to reload the sidecar. | `agy plugin list --json` and [check Desktop](#antigravity) |
 | Grok Build Desktop | In the clone, run `git pull --ff-only` then `uv run --no-project --python 3.13 python -X utf8 scripts/install_grok.py`. Reload the app. | Customize → Manage installed plugins → Agentelier Grok |
 | Grok CLI | `grok plugin update agentelier` | `grok plugin details agentelier` |
@@ -181,6 +198,9 @@ codex plugin marketplace remove agentelier
 
 claude plugin uninstall agentelier@agentelier
 claude plugin marketplace remove agentelier
+
+copilot plugin uninstall agentelier@agentelier
+copilot plugin marketplace remove agentelier
 
 agy plugin uninstall agentelier
 

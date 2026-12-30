@@ -1,9 +1,9 @@
 {
   "name": "agentelier",
   "displayName": "Agentelier",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "logo": "assets/mark.svg",
-  "description": "Coordinate worktrees and transfer work between Antigravity, Codex, Claude Code and Grok Build.",
+  "description": "Coordinate worktrees and transfer work between Antigravity, Codex, Claude Code, Grok Build and GitHub Copilot.",
   "author": {
     "name": "Timo Bejan",
     "url": "https://agentelier.dev"

@@ -1,6 +1,6 @@
 {
   "name": "agentelier",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "author": {
     "name": "Agentelier"
   },
@@ -8,7 +8,7 @@
   "repository": "https://github.com/agentelier-dev/agentelier",
   "license": "MIT",
   "icon": "./assets/mark.png",
-  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
+  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity, Grok Build and GitHub Copilot.",
   "hooks": {
     "PreToolUse": [
       {

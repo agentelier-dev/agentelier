@@ -20,7 +20,7 @@ Give a developer a concrete way to have agents discuss a decision, delegate work
 
 ## Positioning
 
-Run from the coding app the developer already uses. Lead coordinates a team toward one goal. Relay connects Codex, Claude Code, Antigravity and Grok Build for assignments and discussions. Handover transfers a task to another app when requested. Each provider uses its own account and permissions. There is no separate orchestration app.
+Run from the coding app the developer already uses. Lead coordinates a team toward one goal. Relay connects Codex, Claude Code, Antigravity, Grok Build and GitHub Copilot for assignments and discussions. Handover transfers a task to another app when requested. Each provider uses its own account and permissions. There is no separate orchestration app.
 
 ## Evidence
 

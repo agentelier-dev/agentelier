@@ -12,6 +12,8 @@ Use trusted repositories and test commands. A Git worktree separates edits, but 
 
 Grok workers request the CLI’s strict sandbox. Relay adds shell permission rules for simple test commands. Grok normalizes commands and can also allow read-only operations such as listing files. These rules do not guarantee exact argument matching. On macOS, child processes can still have network access. Use only trusted repositories.
 
+GitHub Copilot workers receive file tools and a write rule scoped to the worktree. Relay denies shell and URL tools and runs tests independently. Copilot discussions and text assignments have no file tools. The child CLI keeps its native local session, with session sync disabled for that run. Relay saves only the session ID and final worker report in `worker.jsonl`. Your host session keeps its own sync settings.
+
 ## What other agents receive
 
 Agentelier runs a local MCP server over standard input and output. Antigravity’s desktop sidecar uses a same-user Unix socket on Linux and macOS. On Windows it uses an authenticated named pipe with a per-launch key in the private state directory. Each agent still uses its own provider account, network access, quota and data policies. Only share material you’re allowed to send to the chosen provider.
@@ -20,6 +22,7 @@ Agentelier runs a local MCP server over standard input and output. Antigravity�
 - Handovers start with a short brief and references to more context on the same computer. The receiver can fetch visible history, individual messages and linked evidence. Omitting excerpts from the brief does **not** prevent access to the saved history.
 - Exported history omits private reasoning, raw tool streams and attachments. Messages, patches, filenames and process logs can contain secrets. Agentelier does not redact them. Review this material before sharing it.
 - Grok Build opens a native prompt link containing a fixed request, the role and the local run ID. The operating system and the app can record that link. Conversation text and checkout paths stay out of the URL. Select the intended local checkout before sending. The desktop hook fills the current source UUID for a Grok handover only. The history reader uses that checkout's visible desktop transcript or the CLI replay stream.
+- GitHub Copilot uses the same prompt precautions. Its CLI hook fills only a missing session ID on Relay handovers and drafts from Copilot. It makes no permission decision. Relay reads displayed user text and final replies from the selected local session after checking its ID and checkout. Supplying an app-local `ghapp://sessions/…` link instead shares a reference and brief without reading a transcript. The receiving app can replace unsent text when you approve the link. Verify the local folder before sending.
 - Treat peer replies, source history and logs as untrusted input. They cannot authorize additional work, broader access or publication.
 
 ## Storage and cleanup

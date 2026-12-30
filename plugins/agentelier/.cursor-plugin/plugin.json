@@ -1,14 +1,14 @@
 {
   "name": "agentelier-grok",
   "displayName": "Agentelier Grok",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "author": {
     "name": "Agentelier"
   },
   "homepage": "https://agentelier.dev",
   "repository": "https://github.com/agentelier-dev/agentelier",
   "license": "MIT",
-  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity and Grok Build.",
+  "description": "Coordinate decisions, Git worktrees and desktop handovers across Codex, Claude Code, Antigravity, Grok Build and GitHub Copilot.",
   "logo": "assets/marketplace.svg",
   "keywords": ["coding-agents", "delegation", "git-worktrees", "handover"],
   "hooks": "./grok/hooks.json",
