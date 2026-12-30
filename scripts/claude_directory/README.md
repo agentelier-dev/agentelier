@@ -20,6 +20,8 @@ The plugin runs a local Python MCP server. uv fetches the locked Python dependen
 
 A discussion sends the task, proposal and replies to the selected providers. A delegated worker can read its worktree, edit files and run tests. Independent verification runs as your local user, outside the worker’s sandbox. Only use trusted code and commands in an environment without production secrets.
 
+The server passes named profile, display and path settings to local processes. Sign in through each client. Projects that require custom shell variables for tests need a separate local test configuration. This filtering does not restrict filesystem access.
+
 For transfers, the local tool receives the brief, next step, checkout path, project label and source session ID you provide. A draft stays local. A transfer shares a brief or local run reference with the chosen app. This edition has no transcript reader and does not copy the checkout into a handover. Review content before sharing. Only send data you are authorized to share.
 
 Job requests, logs, test results, patches and briefs remain under `~/.local/state/agent-relay/` until you delete them. Uninstalling leaves those files and Git worktrees in place. See [cleanup instructions](https://github.com/agentelier-dev/agentelier/blob/main/SECURITY.md#storage-and-cleanup). Each client controls its own records, billing and privacy settings. See [Anthropic](https://www.anthropic.com/legal/privacy), [OpenAI](https://openai.com/policies/privacy-policy/), [Google](https://policies.google.com/privacy) and [Cursor](https://cursor.com/privacy).

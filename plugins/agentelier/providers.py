@@ -5,6 +5,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from process_env import agent_environment
 from runtime import spawn, stop_group
 from tempfile import TemporaryDirectory
 
@@ -175,7 +176,7 @@ async def ask(agent: str, prompt: str, schema: dict) -> dict:
             process = await spawn(
                 *args,
                 cwd=directory,
-                env={**os.environ, "AGENT_RELAY_CHILD": "1"},
+                env=agent_environment(),
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,

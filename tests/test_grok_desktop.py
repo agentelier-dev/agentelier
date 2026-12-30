@@ -38,7 +38,13 @@ class GrokDesktopTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_commands_keep_checkout_and_brief_out_of_the_prompt_link(self):
         title = "Relay · Private project · Claude → Grok Build · Handover"
-        with patch.dict(os.environ, VSCODE_IPC_HOOK_CLI="remote"):
+        with patch.dict(
+            os.environ,
+            VSCODE_IPC_HOOK_CLI="remote",
+            DISPLAY=":4",
+            USERPROFILE="local profile",
+            PRIVATE_PROJECT_VALUE="private",
+        ):
             result = await open_grok(self.folder.name, title=title)
         self.assertEqual(result["status"], "confirmation_required")
         self.assertEqual(result["suggested_title"], title)
@@ -47,7 +53,13 @@ class GrokDesktopTests(unittest.IsolatedAsyncioTestCase):
         workspace, prompt = self.run.call_args_list
         launcher, *args = workspace.args[0]
         self.assertEqual(args, ["--classic", "--new-window", str(self.repo)])
-        self.assertNotIn("VSCODE_IPC_HOOK_CLI", workspace.kwargs["env"])
+        for request in (workspace, prompt):
+            env = request.kwargs["env"]
+            self.assertNotIn("VSCODE_IPC_HOOK_CLI", env)
+            self.assertNotIn("PRIVATE_PROJECT_VALUE", env)
+            self.assertEqual(env["DISPLAY"], ":4")
+            self.assertEqual(env["USERPROFILE"], "local profile")
+            self.assertIn("PATH", env)
         app = Path(launcher).parents[4]
         self.assertEqual(app.name, "Grok Build.app")
         self.assertEqual(prompt.args[0][:-1], ["/usr/bin/open", "-a", str(app)])

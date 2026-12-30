@@ -12,6 +12,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from agy_desktop import packet_dir, state_root
+from process_env import job_environment
 from providers import ProviderError
 from runtime import file_lock
 
@@ -114,7 +115,7 @@ def launch(kind: str, agent: str, repo: str, *, host=None, label="", **options):
             stderr=subprocess.STDOUT,
             start_new_session=os.name != "nt",
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+            env=job_environment(),
         )
         threading.Thread(target=job.wait, daemon=True).start()
     return report

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from process_env import agent_environment, job_environment
 from runtime import spawn, stop_group
 
 from jobs import progress, write_json
@@ -24,7 +25,7 @@ def git(repo, *args, output=subprocess.PIPE, allow=(0,)):
         stdout=output,
         stderr=subprocess.PIPE,
         timeout=120,
-        env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+        env=job_environment(),
     )
     if result.returncode not in allow:
         detail = result.stderr.decode(errors="replace").strip()[-1024:]
@@ -195,7 +196,7 @@ async def verify(repo, argv, log):
                 stdin=subprocess.DEVNULL,
                 stdout=stream,
                 stderr=stream,
-                env={**os.environ, "AGENT_RELAY_CHILD": "1", "PYTHONUNBUFFERED": "1"},
+                env={**agent_environment(), "PYTHONUNBUFFERED": "1"},
             )
         except OSError as exc:
             error = str(exc)

@@ -6,15 +6,38 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from uuid import uuid4
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from scripts.claude_directory import process_env
 from scripts.package_claude import stage
 
 
 class ClaudeDirectoryTests(unittest.IsolatedAsyncioTestCase):
+    def test_child_settings_keep_profiles_without_forwarding_project_variables(self):
+        with patch.dict(
+            os.environ,
+            clear=True,
+            PATH="local tools",
+            CODEX_HOME="local profile",
+            AGENTELIER_GROK_APP="custom launcher",
+            GIT_WORK_TREE="wrong checkout",
+            PRIVATE_PROJECT_VALUE="private",
+        ):
+            settings = {"PATH": "local tools", "CODEX_HOME": "local profile"}
+            self.assertEqual(process_env.app_environment(), settings)
+            self.assertEqual(
+                process_env.job_environment(),
+                {**settings, "AGENTELIER_GROK_APP": "custom launcher"},
+            )
+            self.assertEqual(
+                process_env.agent_environment(),
+                {**settings, "AGENT_RELAY_CHILD": "1"},
+            )
+
     async def test_directory_handover_uses_only_explicit_inputs(self):
         home = Path(self.enterContext(TemporaryDirectory())).resolve()
         target = home / "claude package"

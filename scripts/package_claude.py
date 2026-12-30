@@ -22,7 +22,13 @@ def stage(target: Path):
     for name in ("lead", "relay"):
         path = f"skills/{name}/SKILL.md"
         files[path] = PLUGIN / path
-    for name in ("README.md", "directory.py", "pyproject.toml", "uv.lock"):
+    for name in (
+        "README.md",
+        "directory.py",
+        "process_env.py",
+        "pyproject.toml",
+        "uv.lock",
+    ):
         files[name] = DIRECTORY / name
     # Deliberately omit the session hook, native transcript readers and other app integrations.
     for name in (
