@@ -17,6 +17,8 @@ uvx --from ruff==0.12.4 ruff format --check plugins scripts tests plugins/agente
 
 Tests stub the paid providers. They exercise real Git worktrees, local subprocesses, Unix sockets and Windows named pipes. Desktop launch tests use stand-ins. If you change server dependencies, run `uv lock --script plugins/agentelier/server.py` and include the updated lockfile.
 
+Copilot reads [its native catalog](.github/plugin/marketplace.json) before the Claude catalog. Update the matching entry when bumping either plugin version. To check discovery from a clean Copilot profile, run `copilot plugin marketplace add .` at the repository root, then `copilot plugin marketplace browse agentelier --json`.
+
 For changes to the plugin manifests, use the relevant client validators when available.
 
 ```sh
@@ -30,6 +32,9 @@ grok plugin validate plugins/agentelier
 For release packages, use a clean checkout and create `.local` first. The Antigravity installer validates the staged folder and the ZIP with the native CLI. The portable Lead ZIP has a root manifest and one skill, with no executable code, server or hooks.
 
 ```sh
+git archive --format=zip --prefix=agentelier/ --output=.local/agentelier.zip HEAD -- \
+  .agents .claude-plugin .cursor-plugin .github/plugin plugins scripts tests examples \
+  CONTRIBUTING.md GUIDE.md LICENSE README.md SECURITY.md website/public/brand/social.png website/public/install.md
 python3 scripts/install_agy.py --archive .local/agentelier-antigravity.zip
 python3 scripts/package_lead.py .local/agentelier-lead.zip
 git archive --format=zip --output=.local/agentelier-lead-claude.zip HEAD:plugins/agentelier-lead .claude-plugin skills README.md LICENSE
